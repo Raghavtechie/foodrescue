@@ -1,0 +1,23 @@
+# Integration tests run against the separate foodrescue_test database (same local server and credentials).
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/foodrescue_test
+    hikari:
+      maximum-pool-size: 10
+
+app:
+  bootstrap-admin:
+    email: ""
+    password: ""
+  mail:
+    dev-links: false
+  storage:
+    upload-dir: ./target/test-uploads
+  jobs:
+    # Tests call the job directly; keep the scheduler out of the way.
+    expiry-delay-ms: 3600000
+    expiry-initial-delay-ms: 3600000
+
+logging:
+  level:
+    org.hibernate.SQL: warn

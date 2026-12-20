@@ -1,0 +1,9 @@
+{
+  "name": "fr-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser walk-through of a full rescue in headless Edge. Run: npm install, then node run.mjs <screenshotDir> (needs FR_ADMIN_EMAIL / FR_ADMIN_PASSWORD).",
+  "dependencies": {
+    "playwright-core": "^1"
+  }
+}

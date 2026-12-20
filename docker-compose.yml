@@ -1,0 +1,71 @@
+# FoodRescue: database + backend + web app.
+#   cp .env.example .env    # then fill in DB_PASSWORD, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+#   docker compose up -d --build
+#   open http://localhost:8080
+# Docker Compose reads .env in this folder for the ${...} values below.
+# Memory limits keep the whole stack under about 900 MB, so it also runs on a small laptop or VPS.
+
+name: foodrescue
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: foodrescue
+      POSTGRES_USER: ${DB_USERNAME:-foodrescue}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d foodrescue"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/foodrescue
+      DB_USERNAME: ${DB_USERNAME:-foodrescue}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 random characters)}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-480}
+      # The public address people open. Used for email links, CORS and the WebSocket origin check.
+      APP_FRONTEND_URL: ${APP_FRONTEND_URL:-http://localhost:8080}
+      # Set to true when the site is served over HTTPS (it should be, anywhere but your own machine).
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-20}
+      RESERVATION_HOLD_MINUTES: ${RESERVATION_HOLD_MINUTES:-45}
+      # Never true in production: it shows email confirmation links on screen instead of mailing them.
+      DEV_MAIL_LINKS: ${DEV_MAIL_LINKS:-false}
+      # nginx sits in front: read the visitor's address from X-Forwarded-For (trusted only from private-network
+      # proxies), so the sign-in rate limit and the audit log see real client IPs instead of nginx's.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    volumes:
+      - uploads:/data/uploads
+    mem_limit: 512m
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_CONTACT_EMAIL: ${VITE_CONTACT_EMAIL:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    mem_limit: 64m
+
+volumes:
+  db-data:
+  uploads:

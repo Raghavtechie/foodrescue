@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* FoodRescue design tokens. Green and white identity; amber and red are reserved for urgency and errors. */
+@theme {
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+
+  --color-brand-50: #eefaf3;
+  --color-brand-100: #d6f2e1;
+  --color-brand-200: #afe4c7;
+  --color-brand-300: #7ed3a4;
+  --color-brand-400: #47b87d;
+  --color-brand-500: #229c61;
+  --color-brand-600: #157e4e;
+  --color-brand-700: #0e5e43;
+  --color-brand-800: #0c4b37;
+  --color-brand-900: #0a3d2e;
+  --color-brand-950: #052219;
+
+  --color-ink: #10231c;
+  --color-muted: #52635c;
+  --color-line: #e3ebe7;
+  --color-canvas: #f6f9f7;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(16 35 28 / 0.04), 0 4px 16px -4px rgb(16 35 28 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(16 35 28 / 0.05), 0 12px 32px -8px rgb(16 35 28 / 0.16);
+
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet's own z-indexes (up to 1000) stay inside the map, under our sticky header and dialogs. */
+.leaflet-container {
+  font: inherit;
+  isolation: isolate;
+}
+.fr-marker {
+  background: transparent;
+  border: 0;
+}
