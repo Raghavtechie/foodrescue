@@ -11,7 +11,8 @@ public record AppProperties(
         RateLimit rateLimit,
         Mail mail,
         Storage storage,
-        Reservation reservation) {
+        Reservation reservation,
+        Demo demo) {
 
     public record Jwt(String secret, long ttlMinutes) {}
 
@@ -32,4 +33,16 @@ public record AppProperties(
 
     /** How long a reservation is held before it must be confirmed with a pickup plan. */
     public record Reservation(int holdMinutes) {}
+
+    /**
+     * Public demo (for a portfolio link). When enabled, shared sample accounts are created and can be
+     * entered with one click (no password), sample listings are kept fresh, and those accounts cannot
+     * change their profile or password; the demo admin is read-only. Never enable on a real deployment.
+     */
+    public record Demo(boolean enabled) {}
+
+    /** A missing "app.demo" section (e.g. in test config) means the demo is off. */
+    public boolean demoEnabled() {
+        return demo != null && demo.enabled();
+    }
 }

@@ -81,3 +81,6 @@ app:
     upload-dir: ${UPLOAD_DIR:./uploads}
   reservation:
     hold-minutes: ${RESERVATION_HOLD_MINUTES:45}
+  # Public portfolio demo: one-click sample accounts and self-refreshing sample listings. Never on a real deployment.
+  demo:
+    enabled: ${DEMO_MODE:false}

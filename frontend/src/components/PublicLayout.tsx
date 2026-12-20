@@ -5,6 +5,7 @@ import { useI18n, type MessageKey } from '../i18n'
 import { homeFor, useAuth } from '../lib/auth'
 import { cx } from '../lib/format'
 import { useUnreadCount } from '../lib/notifications'
+import { DemoBanner } from './DemoBanner'
 import { Logo } from './Logo'
 import { ButtonLink } from './ui'
 
@@ -149,6 +150,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
+      <DemoBanner />
       <Header />
       <main id="main" className="flex-1" tabIndex={-1}>
         <Outlet />

@@ -18,6 +18,10 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByRole(Role role);
 
+    /** Any administrator other than the public demo's read-only one (see DemoService.EMAIL_DOMAIN). */
+    @Query("select count(u) > 0 from User u where u.role = com.foodrescue.user.Role.ADMIN and lower(u.email) not like '%@demo.foodrescue.invalid'")
+    boolean existsRealAdmin();
+
     long countByRole(Role role);
 
     long countByStatus(UserStatus status);

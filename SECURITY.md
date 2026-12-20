@@ -37,5 +37,9 @@ Please do not open a public issue for a security problem. Contact the maintainer
 - Serve over HTTPS and set `COOKIE_SECURE=true`.
 - Use a long random `JWT_SECRET`, and change it if it may have leaked (this signs everyone out).
 - Keep `DEV_MAIL_LINKS=false`.
+- Keep `DEMO_MODE=false`. Demo mode (for the public portfolio demo only, see `DEPLOYMENT.md`) adds a
+  password-less `/api/auth/demo-login` for six shared sample accounts. Those accounts live under the reserved
+  `demo.foodrescue.invalid` domain, cannot change their profile, password, organization or documents
+  (`DemoGuardFilter`), and the demo admin is read-only. With the mode off the endpoint answers 404.
 - Configure SMTP (`MAIL_HOST` and related settings) so confirmation and reset emails are really sent.
 - Back up the database and the uploads volume, and keep the base images up to date.

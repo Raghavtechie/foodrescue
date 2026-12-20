@@ -169,6 +169,15 @@ Session 6 browser check (headless Edge screenshots, signed out): home, find food
 
 To run the frontend: start the DB and backend as below, then `cd frontend; npx vite` and open http://localhost:5173
 
+### Session 7 (2026-12-20): free public demo for a resume link
+
+- [x] `DEMO_MODE` (off by default): `demo/DemoService` (six sample accounts under `demo.foodrescue.invalid`, random passwords; five sample listings re-posted through `DonationService` every 15 min when no live copy is left; household one auto-approved by the demo admin), `POST /api/auth/demo-login` (404 when off), `GET /api/public/config`, `demo/DemoGuardFilter` (sample accounts cannot change profile/password/org/documents; demo admin read-only). `BootstrapAdmin` now ignores the demo admin (`existsRealAdmin`)
+- [x] Website: `DemoBanner` on every page, one-click demo buttons on the login page (en + hi), `VITE_REALTIME=off` skips the WebSocket
+- [x] Hosting files: `frontend/vercel.json` (forwards `/api/*` to Render, SPA fallback, security headers), `render.yaml` (backend, free plan, Singapore), `DEPLOYMENT.md` (step by step: GitHub, Neon, Render, Vercel, UptimeRobot)
+- [x] Tests: backend 62 pass (new `DemoModeIntegrationTest` 5, demo-off check in `AuthFlowIntegrationTest`), frontend 46 pass, `tsc -b` clean; `scripts/e2e/demo.mjs` browser check passed with no errors
+- Local dev DB now also holds the demo accounts (harmless: they only work with `DEMO_MODE=true`)
+- Not done yet (needs the user): GitHub repo + push, Neon, Render, Vercel accounts. Demo dashboards start at zero (no past deliveries are seeded)
+
 ## Next steps (in order): resume here
 
 1. Optional polish: translate server notifications (backend builds the text in English; could send a message key + values instead); tidy the old `only-export-components` lint warnings in `lib/auth.tsx`, `i18n/index.tsx`, `lib/toast.tsx`, `ui.tsx`, `MapView.tsx`, `LocationPicker.tsx` (they only affect hot reload)

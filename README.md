@@ -95,6 +95,13 @@ All settings are environment variables. `.env.example` lists them with explanati
 - Back up the `db-data` and `uploads` volumes.
 - Keep `DEV_MAIL_LINKS` false.
 
+### Free public demo (portfolio link)
+
+`DEPLOYMENT.md` walks through a free live demo: the website on Vercel (`your-name.vercel.app`), the API on
+Render's free plan and the database on Neon's free plan. With `DEMO_MODE=true` the login page offers one-click
+sample accounts for every role, sample listings refresh themselves, and every page shows a "sample data" banner.
+Never turn `DEMO_MODE` on for a real deployment.
+
 ### Email
 
 Address confirmation and password-reset emails go out over SMTP when `MAIL_HOST` is set (plus `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`; STARTTLS is on by default). Any provider works: Brevo, Amazon SES, Zoho, or Gmail with an app password for testing. Without `MAIL_HOST`, emails are only written to the backend log, which is fine for development. A mail failure is logged and never blocks sign-up; people can ask for the email again.

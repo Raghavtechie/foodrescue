@@ -24,6 +24,10 @@ public interface DonationRepository extends JpaRepository<Donation, UUID>, JpaSp
 
     long countByStatus(Donation.Status status);
 
+    /** Used by the public demo to tell whether a sample listing still has a live copy. */
+    boolean existsByDonorIdAndTitleAndStatusInAndCollectByAfter(UUID donorId, String title,
+                                                              java.util.Collection<Donation.Status> statuses, Instant after);
+
     @Query("select count(distinct d.donor.id) from Donation d where d.createdAt >= :since")
     long countActiveDonors(@Param("since") Instant since);
 

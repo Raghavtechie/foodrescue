@@ -11,6 +11,7 @@ import { cx } from '../lib/format'
 import { useUnreadCount } from '../lib/notifications'
 import { useToast } from '../lib/toast'
 import { isDonor, isOrgRole, isRequester, type Role } from '../lib/types'
+import { DemoBanner } from './DemoBanner'
 import { Logo } from './Logo'
 import { LanguageSwitch, SkipLink } from './PublicLayout'
 import { Alert, Avatar, Badge, Button } from './ui'
@@ -110,6 +111,7 @@ export function DashboardLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas/50">
       <SkipLink />
+      <DemoBanner showCta={false} />
       <header className="sticky top-0 z-[1100] border-b border-line/70 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/" aria-label={t('app.backToSite')} className="shrink-0"><Logo /></Link>

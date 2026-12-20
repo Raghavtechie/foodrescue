@@ -66,6 +66,12 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void demoEndpointsAreOffByDefault() {
+        assertThat(post("/api/auth/demo-login", Map.of("role", "ADMIN"), null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(get("/api/public/config", null).getBody().get("demoMode")).isEqualTo(false);
+    }
+
+    @Test
     void registerLoginAndSessionCookie() {
         String email = email();
         var reg = post("/api/auth/register", registration(email, PASSWORD), null);

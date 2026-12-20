@@ -1,8 +1,11 @@
 package com.foodrescue.auth;
 
 import com.foodrescue.auth.AuthDtos.*;
+import com.foodrescue.common.ApiException;
 import com.foodrescue.common.CurrentUser;
 import com.foodrescue.config.AppProperties;
+import com.foodrescue.demo.DemoService;
+import jakarta.validation.constraints.NotNull;
 import com.foodrescue.organization.OrganizationRepository;
 import com.foodrescue.user.User;
 import com.foodrescue.user.UserDto;
@@ -25,9 +28,11 @@ public class AuthController {
     private final UserRepository users;
     private final OrganizationRepository organizations;
     private final AppProperties props;
+    private final DemoService demo;
 
     public AuthController(AuthService authService, JwtService jwtService, UserRepository users,
-                          OrganizationRepository organizations, AppProperties props) {
+                          OrganizationRepository organizations, AppProperties props, DemoService demo) {
+        this.demo = demo;
         this.authService = authService;
         this.jwtService = jwtService;
         this.users = users;
@@ -49,6 +54,19 @@ public class AuthController {
         setSessionCookie(res, jwtService.issue(user.getId()), jwtService.ttl());
         return UserDto.of(user, organizations.findByOwnerId(user.getId()).orElse(null));
     }
+
+    /**
+     * Public demo only (DEMO_MODE=true): enter a shared sample account with one click, no password.
+     * Answers 404 when the demo is off, so the endpoint does not exist on a real deployment.
+     */
+    @PostMapping("/demo-login")
+    public UserDto demoLogin(@Valid @RequestBody DemoLoginRequest req, HttpServletResponse res) {
+        User user = users.findById(demo.accountFor(req.role())).orElseThrow(() -> ApiException.notFound("Demo account"));
+        setSessionCookie(res, jwtService.issue(user.getId()), jwtService.ttl());
+        return UserDto.of(user, organizations.findByOwnerId(user.getId()).orElse(null));
+    }
+
+    public record DemoLoginRequest(@NotNull DemoService.DemoRole role) {}
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse res) {

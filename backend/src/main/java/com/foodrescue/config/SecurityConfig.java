@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.foodrescue.auth.AuthRateLimitFilter;
 import com.foodrescue.auth.JwtAuthFilter;
 import com.foodrescue.common.ApiError;
+import com.foodrescue.demo.DemoGuardFilter;
 import java.util.List;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -27,8 +28,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter,
-                                           AuthRateLimitFilter rateLimitFilter, ObjectMapper mapper) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, AuthRateLimitFilter rateLimitFilter,
+                                           DemoGuardFilter demoGuard, ObjectMapper mapper) throws Exception {
         http
             // Stateless JSON API. The session cookie is HttpOnly + SameSite=Strict, so a cross-site
             // page cannot make the browser send it; CSRF tokens are therefore not required.
@@ -41,7 +42,8 @@ public class SecurityConfig {
                 .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout",
-                        "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
+                        "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email",
+                        "/api/auth/demo-login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
@@ -60,8 +62,17 @@ public class SecurityConfig {
                     mapper.writeValue(res.getOutputStream(), ApiError.of(403, "FORBIDDEN", "You do not have permission to do that."));
                 }))
             .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            // After authentication (the JWT filter runs before UsernamePasswordAuthenticationFilter).
+            .addFilterAfter(demoGuard, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<DemoGuardFilter> demoGuardRegistration(DemoGuardFilter f) {
+        var reg = new FilterRegistrationBean<>(f);
+        reg.setEnabled(false);
+        return reg;
     }
 
     /** Stop Spring Boot from also registering our security filters in the plain servlet chain. */

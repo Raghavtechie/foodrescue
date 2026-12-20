@@ -1,0 +1,37 @@
+# Render Blueprint for the public portfolio demo: the backend API only.
+# The website runs on Vercel (frontend/vercel.json), which forwards /api/* here, so visitors stay on one address.
+# Database: a free Neon PostgreSQL project. See DEPLOYMENT.md for the steps.
+services:
+  - type: web
+    name: foodrescue-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      # From Neon: jdbc:postgresql://<host>/<database>?sslmode=require  (use the direct host, not "-pooler")
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Your Vercel address, e.g. https://foodrescue-yourname.vercel.app (used in email links and CORS)
+      - key: APP_FRONTEND_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      # Public demo: one-click sample accounts, self-refreshing sample listings, "demo" banner on every page.
+      - key: DEMO_MODE
+        value: "true"
+      # Demo only: there is no mail provider, so sign-up shows its confirmation link on screen.
+      # Never set this on a real deployment.
+      - key: DEV_MAIL_LINKS
+        value: "true"
+      # Behind Render's proxy: read the client address from X-Forwarded-For (rate limit, audit log).
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native

@@ -30,7 +30,7 @@ public class BootstrapAdmin implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         var cfg = props.bootstrapAdmin();
-        if (cfg == null || cfg.email() == null || cfg.email().isBlank() || users.existsByRole(Role.ADMIN)) return;
+        if (cfg == null || cfg.email() == null || cfg.email().isBlank() || users.existsRealAdmin()) return;
         if (cfg.password() == null || cfg.password().length() < 12) {
             log.warn("ADMIN_EMAIL is set but ADMIN_PASSWORD is missing or shorter than 12 characters; no admin created.");
             return;

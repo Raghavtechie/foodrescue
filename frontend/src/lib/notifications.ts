@@ -31,7 +31,9 @@ export function useLiveNotifications(enabled: boolean) {
   const [connected, setConnected] = useState(false)
 
   useEffect(() => {
-    if (!enabled) return
+    // VITE_REALTIME=off: the host cannot pass WebSockets through (e.g. Vercel rewrites to the API).
+    // The unread count is still polled every 60 s, so notifications arrive, just not instantly.
+    if (!enabled || import.meta.env.VITE_REALTIME === 'off') return
     let socket: WebSocket | null = null
     let timer: number | undefined
     let attempt = 0
