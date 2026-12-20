@@ -4,7 +4,7 @@
   "buildCommand": "VITE_REALTIME=off npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://foodrescue-api.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://foodrescue-api-0d4d.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
