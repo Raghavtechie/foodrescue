@@ -178,7 +178,26 @@ To run the frontend: start the DB and backend as below, then `cd frontend; npx v
 - Local dev DB now also holds the demo accounts (harmless: they only work with `DEMO_MODE=true`)
 - Not done yet (needs the user): GitHub repo + push, Neon, Render, Vercel accounts. Demo dashboards start at zero (no past deliveries are seeded)
 
+### Session 7, part 2 (2026-12-20): going live (paused by the user mid-way)
+
+Done:
+- [x] GitHub: public repo https://github.com/Raghavtechie/foodrescue, pushed (`gh` CLI, portable, in `..\tools\gh`, signed in as Raghavtechie with `workflow` scope). Commits rewritten to author `Raghavtechie <208012465+Raghavtechie@users.noreply.github.com>` (local git config set too)
+- [x] Secret scan before going public: no `.env` value in any commit; `.env` never committed
+- [x] Neon: project `foodrescue` (`shy-dust-81424047`), region aws-ap-southeast-1, direct host `ep-sweet-hat-biunx1kz.c-5.ap-southeast-1.aws.neon.tech`, db `neondb`, user `neondb_owner`. Full connection details incl. password in `..\tools\neon-project.json` (outside the repo; never print it). `neonctl` signed in (profile DEFAULT, via `npx neonctl`)
+- [x] Render: CLI in `..\tools\render\render.exe`, signed in, workspace `tea-dck0gtrtqb8s73fg4bng`. Service `foodrescue-api` = `srv-dck0hdeq1p3s738kn2k0`, free, Singapore, Docker, root `backend`, health `/actuator/health`, URL **https://foodrescue-api-0d4d.onrender.com**. Env set: DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET (random), APP_FRONTEND_URL=https://foodrescue-raghav.vercel.app (guess, fix once Vercel name is known), COOKIE_SECURE, DEMO_MODE, DEV_MAIL_LINKS, SERVER_FORWARD_HEADERS_STRATEGY. First deploy `dep-dck0hduq1p3s738kn3og` was "Build In Progress" when paused
+- [x] `frontend/vercel.json` now forwards `/api` to https://foodrescue-api-0d4d.onrender.com (committed and pushed)
+- First GitHub CI run: backend and frontend jobs passed; the docker job failed only because Maven Central answered 429 Too Many Requests (temporary)
+
 ## Next steps (in order): resume here
+
+0. Going live (continue session 7 part 2):
+   a. `render deploys list srv-dck0hdeq1p3s738kn2k0 -o text`: check the build finished; if it failed, `render logs` (a Maven 429 just needs a redeploy). Then open https://foodrescue-api-0d4d.onrender.com/api/public/config, expect `"demoMode":true`
+   b. Vercel: sign-in was NOT completed. Run `npx vercel@latest login` (device flow; open the printed vercel.com/oauth/device URL for the user, they click Continue with GitHub + confirm). Then from `frontend`: `npx vercel link`/`npx vercel --prod` with project name `foodrescue-raghav` (if taken pick another), and connect the GitHub repo so pushes redeploy
+   c. Set Render `APP_FRONTEND_URL` to the real Vercel address (`render services update`), redeploy
+   d. Test the live link: banner, Find food listings, one-click NGO/Volunteer/Admin, reserve + pickup
+   e. Re-run the failed CI docker job: `gh run rerun 50652836785 --failed -R Raghavtechie/foodrescue`; check the newest run
+   f. Keep-awake: needs an UptimeRobot account (user sign-in) monitoring https://foodrescue-api-0d4d.onrender.com/actuator/health every 5 min
+   g. Give the user the resume lines: Live demo + GitHub links
 
 1. Optional polish: translate server notifications (backend builds the text in English; could send a message key + values instead); tidy the old `only-export-components` lint warnings in `lib/auth.tsx`, `i18n/index.tsx`, `lib/toast.tsx`, `ui.tsx`, `MapView.tsx`, `LocationPicker.tsx` (they only affect hot reload)
 2. Backend follow-ups: a test for the matching score (`MatchingService`); optionally translate server notifications
