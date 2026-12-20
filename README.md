@@ -2,7 +2,7 @@
 
 FoodRescue connects people and businesses that have surplus food with NGOs, people in need and volunteers who can collect it, so good food is eaten instead of thrown away. It is built for India: times are shown in India time, the interface is in English and Hindi, and the food-safety rules follow common Indian practice for cooked and packaged food.
 
-> **Before a public launch:** the Terms and Privacy pages are drafts and must be reviewed by a lawyer. The app does not send real email yet (see [Email](#email)).
+> **Before a public launch:** the Terms and Privacy pages are drafts and must be reviewed by a lawyer, and an SMTP mail provider must be configured (see [Email](#email)).
 
 ## What it does
 
@@ -97,7 +97,7 @@ All settings are environment variables. `.env.example` lists them with explanati
 
 ### Email
 
-`MailService` writes emails (address confirmation, password reset) to the backend log; it does not send them yet. Before launch, connect a mail provider (for example via `spring-boot-starter-mail` and SMTP settings) in `MailService`.
+Address confirmation and password-reset emails go out over SMTP when `MAIL_HOST` is set (plus `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`; STARTTLS is on by default). Any provider works: Brevo, Amazon SES, Zoho, or Gmail with an app password for testing. Without `MAIL_HOST`, emails are only written to the backend log, which is fine for development. A mail failure is logged and never blocks sign-up; people can ask for the email again.
 
 ## Project layout
 

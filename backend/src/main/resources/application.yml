@@ -30,6 +30,19 @@ spring:
       max-request-size: 12MB
   jackson:
     default-property-inclusion: non_null
+  # Outgoing email over SMTP. Leave MAIL_HOST empty to only write emails to the log (development).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 server:
   port: ${PORT:8080}
@@ -42,6 +55,10 @@ management:
     web:
       exposure:
         include: health
+  health:
+    # A slow or unreachable mail server must not mark the whole app unhealthy (Docker would restart it).
+    mail:
+      enabled: false
 
 app:
   jwt:
@@ -58,6 +75,8 @@ app:
     auth-requests-per-minute: ${AUTH_RATE_LIMIT:20}
   mail:
     dev-links: ${DEV_MAIL_LINKS:false}
+    # Sender address, e.g. "FoodRescue <no-reply@your-domain>". Defaults to MAIL_USERNAME.
+    from: ${MAIL_FROM:}
   storage:
     upload-dir: ${UPLOAD_DIR:./uploads}
   reservation:

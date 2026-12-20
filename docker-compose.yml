@@ -50,6 +50,12 @@ services:
       # nginx sits in front: read the visitor's address from X-Forwarded-For (trusted only from private-network
       # proxies), so the sign-in rate limit and the audit log see real client IPs instead of nginx's.
       SERVER_FORWARD_HEADERS_STRATEGY: native
+      # Outgoing email (SMTP). Without MAIL_HOST, emails are only written to the backend log.
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     volumes:
       - uploads:/data/uploads
     mem_limit: 512m

@@ -161,12 +161,18 @@ Session 6 browser check (headless Edge screenshots, signed out): home, find food
 - [x] Browser, against the code-split build: `run.mjs` (23 screens), `admin.mjs` (22), `more.mjs` (28): **no problems**. `more.mjs` made rerunnable (shows all organization statuses; repeated uploads)
 - [x] Laptop: servers stopped, screenshots deleted after every check. C: has 280 GB free; the project with its tools uses about 1 GB
 
+### Session 6, part 6 (2026-12-18): git, real email, more backend tests
+
+- [x] Git: first commit `9446b5b` (198 files; checked that no value from `.env` is in any committed file). `.gitattributes` stores text with LF (CRLF only for `.ps1`) so Docker and CI files work on Linux. Nothing pushed: the user will create a GitHub repository after trying the app locally
+- [x] Email: `spring-boot-starter-mail` (728 KB). `MailService` sends over SMTP when `MAIL_HOST` is set (`MAIL_PORT` 587, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, STARTTLS on, 5-10 s timeouts); otherwise it logs as before. A send failure is logged (address masked, body never logged) and does not break sign-up. Mail health check off so a mail outage cannot mark the app unhealthy. Wired into `docker-compose.yml`, `.env.example`, README, SECURITY
+- [x] Backend tests now 56, all passing: `MailServiceTest` (5), `AuthFlowIntegrationTest` (6, real HTTP: register, duplicate 409, wrong password 401, HttpOnly + SameSite=Strict cookie, `/me`, weak password field error, confirmation token single-use, forgot-password gives the same answer for unknown emails, 401/403 on admin endpoints, logout clears the cookie), `SafetyCheckServiceTest` (11: holding limits 4/24/72 h, deadlines, hygiene, best-before, dairy cold chain, category vs type, review pathway, large listings, allergens)
+
 To run the frontend: start the DB and backend as below, then `cd frontend; npx vite` and open http://localhost:5173
 
 ## Next steps (in order): resume here
 
 1. Optional polish: translate server notifications (backend builds the text in English; could send a message key + values instead); tidy the old `only-export-components` lint warnings in `lib/auth.tsx`, `i18n/index.tsx`, `lib/toast.tsx`, `ui.tsx`, `MapView.tsx`, `LocationPicker.tsx` (they only affect hot reload)
-2. Backend follow-ups: more tests (auth flows, donation safety checks, matching score) with `spring-security-test` MockMvc; connect a real mail provider in `MailService` before launch
+2. Backend follow-ups: a test for the matching score (`MatchingService`); optionally translate server notifications
 3. Documentation files, Dockerfiles, docker-compose, GitHub Actions, then a full end-to-end review
 
 ## Decisions made
