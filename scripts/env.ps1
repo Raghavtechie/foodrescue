@@ -7,6 +7,7 @@ $env:PATH = @(
   (Join-Path $Tools 'maven\bin'),
   (Join-Path $Tools 'pgsql\bin'),
   (Join-Path $Tools 'git\cmd'),
+  (Join-Path $Tools 'gh\bin'),
   $env:PATH
 ) -join ';'
 $env:FR_TOOLS = $Tools
