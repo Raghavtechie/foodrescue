@@ -2,7 +2,7 @@
 
 Two ways to put FoodRescue online:
 
-1. **Free public demo** (for a resume or portfolio link): website on Vercel, API on Render, database on Neon. All free. Steps below.
+1. **Free public demo** (for a resume or portfolio link): website on Vercel, API on Render, database on Neon. All free. Steps below. This project's own demo runs at https://foodrescue-raghav.vercel.app
 2. **Real deployment** on your own server with Docker: see "Run it with Docker" and "Deploying" in `README.md`.
 
 ## 1. Free public demo

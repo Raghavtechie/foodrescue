@@ -1,5 +1,7 @@
 # FoodRescue
 
+**[Live demo](https://foodrescue-raghav.vercel.app)** · sample data; sign in with one click as a donor, NGO, volunteer, recipient or admin. The first visit after a quiet spell can take up to about 4 minutes while the free server wakes up.
+
 FoodRescue connects people and businesses that have surplus food with NGOs, people in need and volunteers who can collect it, so good food is eaten instead of thrown away. It is built for India: times are shown in India time, the interface is in English and Hindi, and the food-safety rules follow common Indian practice for cooked and packaged food.
 
 > **Before a public launch:** the Terms and Privacy pages are drafts and must be reviewed by a lawyer, and an SMTP mail provider must be configured (see [Email](#email)).
