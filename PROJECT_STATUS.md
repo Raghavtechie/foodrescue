@@ -1,6 +1,6 @@
 # FoodRescue: Project Status
 
-Last updated: 2026-12-18, session 6 (resume from "Next steps" below)
+Last updated: 2026-12-21, session 8 (resume from "Next steps" below)
 
 ## Done (Stage 1: environment)
 
@@ -188,16 +188,21 @@ Done:
 - [x] `frontend/vercel.json` now forwards `/api` to https://foodrescue-api-0d4d.onrender.com (committed and pushed)
 - First GitHub CI run: backend and frontend jobs passed; the docker job failed only because Maven Central answered 429 Too Many Requests (temporary)
 
+### Session 8 (2026-12-21): LIVE
+
+- [x] **Live demo: https://foodrescue-raghav.vercel.app** (Vercel project `raghavtechie/foodrescue-raghav`, `vercel` CLI signed in as raghavtechie, deployed from `frontend` with `npx vercel@latest --prod --yes`; `frontend/.vercel` + `.env.local` are git-ignored)
+- [x] Render `APP_FRONTEND_URL` = https://foodrescue-raghav.vercel.app (set through the Render REST API with the CLI token from `~/.render/cli.yaml`: `PUT /v1/services/<id>/env-vars/<KEY>`; the CLI has no env-var command), redeployed
+- [x] Checked through the live site: home, deep link, `/api/public/config` (demoMode true), demo NGO login + `/api/auth/me` (cookie works), public listings
+- [x] CI: newest runs green, so the old failed run was not re-run
+- [x] Keep-awake: `.github/workflows/keep-awake.yml` pings `/actuator/health` every 10 min (instead of UptimeRobot)
+- Render free cold start takes about 4 min when asleep
+
 ## Next steps (in order): resume here
 
-0. Going live (continue session 7 part 2):
-   a. `render deploys list srv-dck0hdeq1p3s738kn2k0 -o text`: check the build finished; if it failed, `render logs` (a Maven 429 just needs a redeploy). Then open https://foodrescue-api-0d4d.onrender.com/api/public/config, expect `"demoMode":true`
-   b. Vercel: sign-in was NOT completed. Run `npx vercel@latest login` (device flow; open the printed vercel.com/oauth/device URL for the user, they click Continue with GitHub + confirm). Then from `frontend`: `npx vercel link`/`npx vercel --prod` with project name `foodrescue-raghav` (if taken pick another), and connect the GitHub repo so pushes redeploy
-   c. Set Render `APP_FRONTEND_URL` to the real Vercel address (`render services update`), redeploy
-   d. Test the live link: banner, Find food listings, one-click NGO/Volunteer/Admin, reserve + pickup
-   e. Re-run the failed CI docker job: `gh run rerun 50652836785 --failed -R Raghavtechie/foodrescue`; check the newest run
-   f. Keep-awake: needs an UptimeRobot account (user sign-in) monitoring https://foodrescue-api-0d4d.onrender.com/actuator/health every 5 min
-   g. Give the user the resume lines: Live demo + GitHub links
+0. Going-live leftovers (optional):
+   a. Vercel is NOT linked to GitHub (needs the Vercel GitHub app installed in the browser by the user). Until then, redeploy the frontend by hand: `cd frontend; npx vercel@latest --prod --yes`
+   b. The user should turn on 2FA for Vercel (https://vercel.com/account/settings/authentication)
+   c. Check the keep-awake workflow runs (`gh run list -R Raghavtechie/foodrescue -w "Keep demo awake"`)
 
 1. Optional polish: translate server notifications (backend builds the text in English; could send a message key + values instead); tidy the old `only-export-components` lint warnings in `lib/auth.tsx`, `i18n/index.tsx`, `lib/toast.tsx`, `ui.tsx`, `MapView.tsx`, `LocationPicker.tsx` (they only affect hot reload)
 2. Backend follow-ups: a test for the matching score (`MatchingService`); optionally translate server notifications
