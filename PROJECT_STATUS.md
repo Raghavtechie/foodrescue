@@ -196,13 +196,14 @@ Done:
 - [x] CI: newest runs green, so the old failed run was not re-run
 - [x] Keep-awake: `.github/workflows/keep-awake.yml` pings `/actuator/health` every 10 min (instead of UptimeRobot)
 - Render free cold start takes about 4 min when asleep
+- [x] Vercel linked to GitHub (user installed the Vercel GitHub app); project root directory set to `frontend` through the Vercel API, so a push to `main` redeploys the site. A manual CLI deploy must now run from the repo root (`npx vercel@latest --prod --yes`), not from `frontend`
+- [x] Full rescue on the live site via API (demo NGO: reserve 1 kg, self-pickup mission, PICKUP_STARTED, COLLECTED, DELIVERED): all pass
 
 ## Next steps (in order): resume here
 
 0. Going-live leftovers (optional):
-   a. Vercel is NOT linked to GitHub (needs the Vercel GitHub app installed in the browser by the user). Until then, redeploy the frontend by hand: `cd frontend; npx vercel@latest --prod --yes`
-   b. The user should turn on 2FA for Vercel (https://vercel.com/account/settings/authentication)
-   c. Check the keep-awake workflow runs (`gh run list -R Raghavtechie/foodrescue -w "Keep demo awake"`)
+   a. The user should turn on 2FA for Vercel (https://vercel.com/account/settings/authentication)
+   b. Check the keep-awake workflow runs (`gh run list -R Raghavtechie/foodrescue -w "Keep demo awake"`); GitHub may delay or skip some scheduled runs
 
 1. Optional polish: translate server notifications (backend builds the text in English; could send a message key + values instead); tidy the old `only-export-components` lint warnings in `lib/auth.tsx`, `i18n/index.tsx`, `lib/toast.tsx`, `ui.tsx`, `MapView.tsx`, `LocationPicker.tsx` (they only affect hot reload)
 2. Backend follow-ups: a test for the matching score (`MatchingService`); optionally translate server notifications
