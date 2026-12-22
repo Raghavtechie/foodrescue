@@ -51,19 +51,19 @@ function Header() {
           {mainNav.map((n) => <NavLink key={n.to} to={n.to} className={linkClass}>{t(n.key)}</NavLink>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitch className="hidden sm:inline-flex" />
+          <LanguageSwitch className="max-sm:hidden" />
           {user ? (
             <>
               <Link to={`${homeFor(user.role)}/notifications`} className="relative rounded-full p-2 text-muted hover:bg-canvas hover:text-ink" aria-label={t('app.notifications')}>
                 <Bell className="size-5" />
                 {!!unread.data && <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-4 font-bold text-white">{unread.data > 9 ? '9+' : unread.data}</span>}
               </Link>
-              <ButtonLink to={homeFor(user.role)} size="sm" className="hidden sm:inline-flex"><LayoutDashboard className="size-4" />{t('nav.dashboard')}</ButtonLink>
+              <ButtonLink to={homeFor(user.role)} size="sm" className="max-sm:hidden"><LayoutDashboard className="size-4" />{t('nav.dashboard')}</ButtonLink>
             </>
           ) : (
             <>
-              <ButtonLink to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">{t('nav.signIn')}</ButtonLink>
-              <ButtonLink to="/register" size="sm" className="hidden sm:inline-flex">{t('nav.join')}</ButtonLink>
+              <ButtonLink to="/login" variant="ghost" size="sm" className="max-sm:hidden">{t('nav.signIn')}</ButtonLink>
+              <ButtonLink to="/register" size="sm" className="max-sm:hidden">{t('nav.join')}</ButtonLink>
             </>
           )}
           <button type="button" className="rounded-full p-2 text-ink hover:bg-canvas lg:hidden" aria-expanded={open} aria-controls="mobile-nav"
