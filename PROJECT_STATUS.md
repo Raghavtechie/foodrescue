@@ -199,11 +199,12 @@ Done:
 - [x] Vercel linked to GitHub (user installed the Vercel GitHub app); project root directory set to `frontend` through the Vercel API, so a push to `main` redeploys the site. A manual CLI deploy must now run from the repo root (`npx vercel@latest --prod --yes`), not from `frontend`
 - [x] Full rescue on the live site via API (demo NGO: reserve 1 kg, self-pickup mission, PICKUP_STARTED, COLLECTED, DELIVERED): all pass
 
-### Session 9 (2026-12-23): always awake for free, and a new look (local, NOT committed or deployed yet)
+### Session 9 (2026-12-23): always awake for free, and a new look (pushed to `main`)
 
 - [x] Cause of the slow demo: Render slept (217 s to start) and GitHub's scheduled ping ran hours apart. Neon's 100 free compute hours would not cover a database awake 24/7
 - [x] `/actuator/health` no longer queries the database; `minimum-idle: 0`; in demo mode `ExpiryJob` and `DemoService.refreshListings` run hourly (samples are re-posted with less than 75 min left). Checked: no queries during 40 s of health pings
 - [x] Faster start: extracted jar, C1 only, class-data archive built in the Dockerfile (locally 7.9 s to 6.2 s with the archive; the Docker build itself is untested until CI runs)
+- [x] `DemoKeepAwake`: on Render the demo requests its own public health address every 10 minutes (the user does not want to create an UptimeRobot account)
 - [x] `ServerWaking` message on the website; failed requests reload by themselves
 - [x] Fixed a race: concurrent repeats of one Idempotency-Key could get ALREADY_RESERVED (test now repeats 20 times)
 - [x] Redesign: turmeric, tomato, plum, leaf, sky; Baloo 2 + Mukta (English and Hindi); new home page; food photos in `frontend/public/food` (sources in `lib/foodPhotos.ts`, shown on `/credits`); listings without a photo show one labelled "Illustration"
@@ -211,8 +212,7 @@ Done:
 
 ## Next steps (in order): resume here
 
-- Commit, push to `main` (Vercel and Render both redeploy), check the live site
-- The user creates a free UptimeRobot monitor: `https://foodrescue-api-0d4d.onrender.com/actuator/health`, every 5 minutes
+- Optional backup, only if the demo is ever found asleep: a free UptimeRobot monitor on `https://foodrescue-api-0d4d.onrender.com/actuator/health`, every 5 minutes
 - After a few days, check Neon's compute usage
 - Ideas not started: delivery tracking page with a map, pickup code or QR at handover, matching-score test
 

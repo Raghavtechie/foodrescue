@@ -90,7 +90,11 @@ The backend creates all the tables itself on first start (Flyway).
 4. Choose the address: **Settings** > **Domains**, edit the `.vercel.app` name, e.g. `foodrescue-yourname.vercel.app`.
 5. If it differs from the `APP_FRONTEND_URL` you gave Render, update it in Render (**Environment**). Render redeploys by itself.
 
-### Step 5: keep the API awake (needed)
+### Step 5: keep the API awake
+
+In demo mode the running service requests its own public address every 10 minutes (`DemoKeepAwake`), so it does not
+fall asleep and no extra account is needed. An outside monitor is an optional backup: it also wakes the service
+if Render ever stops it.
 
 A free Render service sleeps after 15 minutes without visitors, and waking it takes about 4 minutes, which a recruiter
 will not wait for. (Until it is awake, the website shows a "server is waking up" message and recovers by itself.) In UptimeRobot add an **HTTP(s)** monitor for `https://foodrescue-api.onrender.com/actuator/health`
