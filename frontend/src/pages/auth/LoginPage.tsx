@@ -11,7 +11,7 @@ import type { User } from '../../lib/types'
 
 export function AuthShell({ title, sub, children, footer }: { title: string; sub?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="bg-canvas px-4 py-12 sm:py-20">
+    <div className="bg-turmeric-400 px-4 py-12 sm:py-20">
       <div className="mx-auto w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="rounded-card bg-white p-6 shadow-card ring-1 ring-line/70 sm:p-8">
@@ -19,7 +19,7 @@ export function AuthShell({ title, sub, children, footer }: { title: string; sub
           {sub && <p className="mt-1.5 text-sm text-muted">{sub}</p>}
           <div className="mt-6">{children}</div>
         </div>
-        {footer && <div className="mt-6 text-center text-sm text-muted">{footer}</div>}
+        {footer && <div className="mt-6 text-center text-plum-950">{footer}</div>}
       </div>
     </div>
   )
@@ -35,13 +35,13 @@ function DemoLogin({ onDone }: { onDone: (u: User) => void }) {
   })
   if (!data?.demoMode || !data.demoAccounts?.length) return null
   return (
-    <section aria-labelledby="demo-title" className="mb-6 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-100">
-      <h2 id="demo-title" className="font-semibold text-brand-900">{t('demo.title')}</h2>
+    <section aria-labelledby="demo-title" className="mb-6 rounded-xl bg-turmeric-100 p-4">
+      <h2 id="demo-title" className="font-semibold">{t('demo.title')}</h2>
       <p className="mt-1 text-xs text-muted">{t('demo.sub')}</p>
       {enter.error && <Alert tone="error" className="mt-3">{errorMessage(enter.error)}</Alert>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {data.demoAccounts.map((a) => (
-          <Button key={a.role} type="button" variant="secondary" size="sm" className="justify-center text-left"
+          <Button key={a.role} type="button" variant="secondary" size="sm" className="px-1.5"
             loading={enter.isPending && enter.variables === a.role} disabled={enter.isPending}
             onClick={() => enter.mutate(a.role)}>
             {tx(`demo.role.${a.role}`)}

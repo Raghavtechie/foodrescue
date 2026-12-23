@@ -40,13 +40,13 @@ export function ImpactPage() {
 
   return (
     <>
-      <PageHero icon={BarChart3} title={t('impact.title')} lead={t('impact.sub')} />
+      <PageHero icon={BarChart3} tone="plum" title={t('impact.title')} lead={t('impact.sub')} />
       <Section title={c.allTime}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat tone="brand" icon={<Soup className="size-4" />} label={t('impact.meals')} value={n(impact.allTime.meals)} />
-          <Stat icon={<Truck className="size-4" />} label={t('impact.kg')} value={n(impact.allTime.kg)} />
-          <Stat icon={<HandHeart className="size-4" />} label={t('impact.deliveries')} value={n(impact.allTime.deliveries)} />
-          <Stat icon={<Users className="size-4" />} label={t('impact.donors')} value={n(impact.allTime.donors)} />
+          <Stat tone="tomato" icon={<Soup className="size-4" />} label={t('impact.meals')} value={n(impact.allTime.meals)} />
+          <Stat tone="turmeric" icon={<Truck className="size-4" />} label={t('impact.kg')} value={n(impact.allTime.kg)} />
+          <Stat tone="leaf" icon={<HandHeart className="size-4" />} label={t('impact.deliveries')} value={n(impact.allTime.deliveries)} />
+          <Stat tone="sky" icon={<Users className="size-4" />} label={t('impact.donors')} value={n(impact.allTime.donors)} />
         </div>
       </Section>
       <Section muted title={c.last30}>

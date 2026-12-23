@@ -91,7 +91,7 @@ export function FoodSafetyPage() {
   })
   return (
     <>
-      <PageHero icon={ShieldCheck} eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
+      <PageHero icon={ShieldCheck} tone="leaf" eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
       <Section title={c.holdTitle} sub={c.holdSub}>
         <div className="grid gap-4 sm:grid-cols-3">
           {c.hold.map(({ icon: Icon, label, value }) => (

@@ -91,6 +91,12 @@ public class ReservationService {
         }
         try {
             return tx.execute(s -> doReserve(me, req, idempotencyKey));
+        } catch (ApiException e) {
+            // A simultaneous request with the same key may have committed after our key lookup, so a later check
+            // (already reserved, no stock left) refused this one. Return the winner's result; otherwise the refusal stands.
+            return tx.execute(s -> reservations.findByRequesterIdAndIdempotencyKey(me.id(), idempotencyKey)
+                    .map(r -> replay(r, req))
+                    .orElseThrow(() -> e));
         } catch (DataIntegrityViolationException e) {
             // A simultaneous request with the same key won the race; return its result.
             log.debug("Idempotent replay race for key {}", idempotencyKey);

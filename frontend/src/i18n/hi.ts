@@ -21,6 +21,9 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'nav.contact': 'संपर्क',
   'nav.terms': 'नियम',
   'nav.privacy': 'गोपनीयता',
+  'nav.credits': 'तस्वीरों का श्रेय',
+  'donation.illustration': 'चित्र उदाहरण के लिए',
+  'donation.collectByTime': '{time} तक उठाएँ',
   'nav.signIn': 'साइन इन',
   'nav.join': 'FoodRescue से जुड़ें',
   'nav.dashboard': 'डैशबोर्ड',
@@ -132,6 +135,8 @@ export const hi: Partial<Record<MessageKey, string>> = {
   'auth.registerButton': 'खाता बनाएँ',
   'auth.signInButton': 'साइन इन करें',
 
+  'server.waking': 'सर्वर शुरू हो रहा है',
+  'server.wakingSub': 'कुछ देर शांत रहने के बाद इसमें कुछ मिनट लग सकते हैं। पेज अपने-आप लोड हो जाएगा।',
   'demo.banner': 'नमूना डेटा वाला लाइव डेमो। यहाँ के लोग, संस्थाएँ, लिस्टिंग और आँकड़े असली नहीं हैं।',
   'demo.bannerCta': 'डेमो खाता आज़माएँ',
   'demo.title': 'एक क्लिक में डेमो आज़माएँ',

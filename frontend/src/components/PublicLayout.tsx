@@ -24,7 +24,7 @@ export function LanguageSwitch({ className, dark }: { className?: string; dark?:
       {(['en', 'hi'] as const).map((l) => (
         <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} lang={l}
           className={cx('rounded-full px-2.5 py-1 transition-colors',
-            lang === l ? (dark ? 'bg-white text-brand-900' : 'bg-brand-700 text-white') : dark ? 'text-brand-100 hover:text-white' : 'text-muted hover:text-ink')}>
+            lang === l ? (dark ? 'bg-white text-plum-900' : 'bg-plum-900 text-white') : dark ? 'text-plum-100 hover:text-white' : 'text-muted hover:text-ink')}>
           {l === 'en' ? 'EN' : 'हिं'}
         </button>
       ))}
@@ -41,10 +41,10 @@ function Header() {
   useEffect(() => setOpen(false), [location.pathname])
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    cx('rounded-full px-3 py-2 text-sm font-medium transition-colors', isActive ? 'bg-brand-50 text-brand-800' : 'text-muted hover:text-ink')
+    cx('rounded-full px-3 py-2 font-medium transition-colors', isActive ? 'bg-turmeric-100 text-plum-900' : 'text-muted hover:text-ink')
 
   return (
-    <header className="sticky top-0 z-[1100] border-b border-line/70 bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+    <header className="sticky top-0 z-[1100] bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" aria-label="FoodRescue home" className="shrink-0"><Logo /></Link>
         <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -63,7 +63,7 @@ function Header() {
           ) : (
             <>
               <ButtonLink to="/login" variant="ghost" size="sm" className="max-sm:hidden">{t('nav.signIn')}</ButtonLink>
-              <ButtonLink to="/register" size="sm" className="max-sm:hidden">{t('nav.join')}</ButtonLink>
+              <ButtonLink to="/dashboard/donations/new" size="sm">{t('nav.donateFood')}</ButtonLink>
             </>
           )}
           <button type="button" className="rounded-full p-2 text-ink hover:bg-canvas lg:hidden" aria-expanded={open} aria-controls="mobile-nav"
@@ -76,7 +76,7 @@ function Header() {
         <nav id="mobile-nav" className="animate-fade-in border-t border-line bg-white px-4 pt-2 pb-5 lg:hidden" aria-label="Main">
           <ul className="grid gap-1">
             {[...mainNav, { to: '/donors', key: 'nav.donors' as const }, { to: '/ngos', key: 'nav.ngos' as const }, { to: '/volunteer', key: 'nav.volunteer' as const }, { to: '/faq', key: 'nav.faq' as const }].map((n) => (
-              <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx('block rounded-xl px-3 py-2.5 font-medium', isActive ? 'bg-brand-50 text-brand-800' : 'text-ink hover:bg-canvas')}>{t(n.key)}</NavLink></li>
+              <li key={n.to}><NavLink to={n.to} className={({ isActive }) => cx('block rounded-xl px-3 py-2.5 font-medium', isActive ? 'bg-turmeric-100 text-plum-900' : 'text-ink hover:bg-canvas')}>{t(n.key)}</NavLink></li>
             ))}
           </ul>
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -108,27 +108,27 @@ function Footer() {
     { title: 'footer.organization', links: [
       { to: '/about', key: 'nav.about' }, { to: '/impact', key: 'nav.impact' }, { to: '/faq', key: 'nav.faq' }, { to: '/contact', key: 'nav.contact' },
     ] },
-    { title: 'footer.legal', links: [{ to: '/terms', key: 'nav.terms' }, { to: '/privacy', key: 'nav.privacy' }] },
+    { title: 'footer.legal', links: [{ to: '/terms', key: 'nav.terms' }, { to: '/privacy', key: 'nav.privacy' }, { to: '/credits', key: 'nav.credits' }] },
   ]
   return (
-    <footer className="bg-brand-950 text-brand-100">
+    <footer className="bg-plum-950 text-plum-100">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div>
             <Logo light />
-            <p className="mt-4 max-w-xs text-sm text-brand-200">{t('footer.about')}</p>
+            <p className="mt-4 max-w-xs text-sm text-plum-200">{t('footer.about')}</p>
             <LanguageSwitch dark className="mt-5" />
           </div>
           {cols.map((c) => (
             <div key={c.title}>
               <h2 className="text-sm font-semibold text-white">{t(c.title)}</h2>
               <ul className="mt-3 space-y-2 text-sm">
-                {c.links.map((l) => <li key={l.to}><Link to={l.to} className="text-brand-200 hover:text-white">{t(l.key)}</Link></li>)}
+                {c.links.map((l) => <li key={l.to}><Link to={l.to} className="text-plum-200 hover:text-white">{t(l.key)}</Link></li>)}
               </ul>
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-brand-300 sm:flex-row sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-plum-200 sm:flex-row sm:justify-between">
           <p>{t('footer.emergency')}</p>
           <p>© {new Date().getFullYear()} FoodRescue. {t('footer.rights')}</p>
         </div>
@@ -140,7 +140,7 @@ function Footer() {
 export function SkipLink() {
   const { t } = useI18n()
   return (
-    <a href="#main" className="sr-only z-[3000] rounded-full bg-brand-800 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+    <a href="#main" className="sr-only z-[3000] rounded-full bg-plum-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
       {t('nav.skip')}
     </a>
   )

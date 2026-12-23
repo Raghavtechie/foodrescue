@@ -1,6 +1,8 @@
 # Pings the free Render backend so the live demo does not fall asleep
 # (Render free services sleep after 15 minutes without traffic and take
-# about 4 minutes to wake up). GitHub may delay scheduled runs a little.
+# about 4 minutes to wake up). GitHub often delays scheduled runs by hours,
+# so this is only a backup: the main ping is an uptime monitor (see DEPLOYMENT.md, step 5).
+# While the service wakes up it answers 502, so keep retrying for about 6 minutes.
 name: Keep demo awake
 
 on:
@@ -13,7 +15,7 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - name: Ping health endpoint
-        run: curl -fsS -m 300 --retry 3 --retry-delay 20 https://foodrescue-api-0d4d.onrender.com/actuator/health
+        run: curl -fsS -m 60 --retry 15 --retry-delay 20 --retry-max-time 400 --retry-all-errors https://foodrescue-api-0d4d.onrender.com/actuator/health

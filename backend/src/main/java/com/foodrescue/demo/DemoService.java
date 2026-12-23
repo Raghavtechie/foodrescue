@@ -192,15 +192,18 @@ public class DemoService implements ApplicationRunner {
         ids.put(a.key(), user.getId());
     }
 
-    /** Re-posts any sample listing that has no live copy with at least 30 minutes left. Runs every 15 minutes. */
-    @Scheduled(initialDelayString = "PT5M", fixedDelayString = "PT15M")
+    /**
+     * Re-posts any sample listing that has no live copy with at least 75 minutes left. Runs hourly (and at startup),
+     * so a live copy always remains until the next run while the free serverless database can sleep in between.
+     */
+    @Scheduled(initialDelayString = "PT1H", fixedDelayString = "PT1H")
     public void refreshListings() {
         if (!enabled() || ids.isEmpty()) return;
         Instant now = Instant.now();
         for (Sample s : SAMPLES) {
             UUID donorId = ids.get(s.donor());
             if (donations.existsByDonorIdAndTitleAndStatusInAndCollectByAfter(
-                    donorId, s.title(), LIVE, now.plus(Duration.ofMinutes(30)))) continue;
+                    donorId, s.title(), LIVE, now.plus(Duration.ofMinutes(75)))) continue;
             try {
                 post(s, donorId, now);
             } catch (RuntimeException e) {

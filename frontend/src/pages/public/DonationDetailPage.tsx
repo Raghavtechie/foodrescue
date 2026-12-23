@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, Clock, ExternalLink, Flag, Home, Info, MapPin, Salad, Snowflake,
-  Sparkles, UtensilsCrossed, XCircle,
+  AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, Clock, ExternalLink, Flag, Home, Info, MapPin, Snowflake,
+  Sparkles, XCircle,
 } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { DeadlineText, DietDot } from '../../components/DonationCard'
+import { DeadlineText, DietDot, FoodImage } from '../../components/DonationCard'
 import { MapView, urgencyTone } from '../../components/MapView'
 import {
   Alert, Badge, Button, ButtonLink, Card, DefinitionList, ErrorState, Modal, PageSpinner, StatusBadge, TextArea, TextInput,
@@ -20,13 +20,12 @@ import { isRequester, type Donation, type Reservation, type SafetyCheck } from '
 
 const HOLD_MINUTES = 45 // backend default RESERVATION_HOLD_MINUTES
 
-function Gallery({ urls, category }: { urls: string[]; category: string }) {
+function Gallery({ d }: { d: Donation }) {
+  const urls = d.imageUrls
   const [i, setI] = useState(0)
   if (urls.length === 0) {
     return (
-      <div className="flex aspect-[16/9] items-center justify-center rounded-card bg-gradient-to-br from-brand-50 to-brand-100 text-brand-300">
-        {category === 'PREPARED_MEALS' ? <UtensilsCrossed className="size-16" /> : <Salad className="size-16" />}
-      </div>
+      <div className="relative aspect-[16/9] overflow-hidden rounded-card"><FoodImage d={d} /></div>
     )
   }
   return (
@@ -201,7 +200,7 @@ export function DonationDetailPage() {
 
       <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-6">
-          <Gallery urls={d.imageUrls} category={d.category} />
+          <Gallery d={d} />
 
           <div>
             <div className="flex flex-wrap items-center gap-2">

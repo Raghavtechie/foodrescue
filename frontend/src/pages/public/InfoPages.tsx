@@ -122,7 +122,7 @@ export function DonorsPage() {
   })
   return (
     <>
-      <PageHero icon={HandHeart} eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
+      <PageHero icon={HandHeart} tone="blush" eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
         <ButtonLink to="/register?role=BUSINESS_DONOR" size="lg">{c.business}</ButtonLink>
         <ButtonLink to="/register?role=INDIVIDUAL_DONOR" size="lg" variant="secondary">{c.household}</ButtonLink>
       </PageHero>
@@ -190,7 +190,7 @@ export function NgosPage() {
   })
   return (
     <>
-      <PageHero icon={Building2} eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
+      <PageHero icon={Building2} tone="leaf" eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
         <ButtonLink to="/register?role=NGO" size="lg">{c.ngo}</ButtonLink>
         <ButtonLink to="/register?role=RECIPIENT" size="lg" variant="secondary">{c.recipient}</ButtonLink>
         <ButtonLink to="/donations" size="lg" variant="ghost">{c.browse}</ButtonLink>
@@ -244,7 +244,7 @@ export function VolunteerPage() {
   })
   return (
     <>
-      <PageHero icon={Bike} eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
+      <PageHero icon={Bike} tone="sky" eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
         <ButtonLink to="/register?role=VOLUNTEER" size="lg">{c.join}</ButtonLink>
       </PageHero>
       <Section title={c.howTitle}><Steps items={c.how} /></Section>
@@ -305,7 +305,7 @@ export function AboutPage() {
   })
   return (
     <>
-      <PageHero icon={Heart} eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
+      <PageHero icon={Heart} tone="blush" eyebrow={c.eyebrow} title={c.title} lead={c.lead}>
         <ButtonLink to="/impact" size="lg">{c.impact}</ButtonLink>
         <ButtonLink to="/contact" size="lg" variant="secondary">{c.contact}</ButtonLink>
       </PageHero>

@@ -13,6 +13,8 @@ spring:
     password: ${DB_PASSWORD}
     hikari:
       maximum-pool-size: 8
+      # Open connections only when needed. Refilling an idle pool would keep a serverless database (Neon) awake.
+      minimum-idle: 0
   jpa:
     open-in-view: false
     hibernate:
@@ -58,6 +60,10 @@ management:
   health:
     # A slow or unreachable mail server must not mark the whole app unhealthy (Docker would restart it).
     mail:
+      enabled: false
+    # Health is polled every few seconds by the host and by uptime monitors. It must not query the database:
+    # that would keep a serverless database (Neon) awake and use up its free monthly compute.
+    db:
       enabled: false
 
 app:

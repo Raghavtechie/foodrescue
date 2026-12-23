@@ -16,22 +16,23 @@ import { cx } from '../lib/format'
 
 // ---------------------------------------------------------------- buttons
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light' | 'dark'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55 select-none whitespace-nowrap'
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 shadow-sm',
-  secondary: 'bg-white text-brand-800 ring-1 ring-inset ring-line hover:bg-brand-50 hover:ring-brand-200',
-  ghost: 'text-brand-800 hover:bg-brand-50',
-  danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
-  light: 'bg-white text-brand-900 hover:bg-brand-50 shadow-sm',
+  primary: 'bg-tomato-600 text-white hover:bg-tomato-700 active:bg-tomato-800',
+  secondary: 'bg-white text-plum-900 ring-2 ring-inset ring-plum-900 hover:bg-plum-900 hover:text-white',
+  ghost: 'text-plum-900 hover:bg-turmeric-100',
+  danger: 'bg-white text-red-700 ring-2 ring-inset ring-red-600 hover:bg-red-600 hover:text-white',
+  light: 'bg-white text-plum-900 hover:bg-turmeric-100',
+  dark: 'bg-plum-900 text-white hover:bg-plum-800',
 }
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3.5 text-sm',
   md: 'h-10 px-5 text-sm',
-  lg: 'h-12 px-7 text-base',
+  lg: 'h-13 px-7 text-lg',
 }
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra?: string) {
@@ -74,7 +75,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
 export function SectionTitle({ eyebrow, title, sub, center }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; center?: boolean }) {
   return (
     <div className={cx('max-w-2xl', center && 'mx-auto text-center')}>
-      {eyebrow && <p className="mb-2 text-sm font-semibold tracking-wide text-brand-600 uppercase">{eyebrow}</p>}
+      {eyebrow && <p className="mb-1 font-semibold text-tomato-700">{eyebrow}</p>}
       <h2 className="text-3xl font-bold text-balance sm:text-4xl">{title}</h2>
       {sub && <p className="mt-3 text-lg text-pretty text-muted">{sub}</p>}
     </div>
@@ -84,7 +85,7 @@ export function SectionTitle({ eyebrow, title, sub, center }: { eyebrow?: string
 // ---------------------------------------------------------------- feedback
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cx('size-5 animate-spin text-brand-600', className)} aria-hidden />
+  return <Loader2 className={cx('size-5 animate-spin text-tomato-600', className)} aria-hidden />
 }
 
 export function PageSpinner() {
@@ -172,10 +173,9 @@ export function UrgencyBadge({ urgency }: { urgency: string }) {
   const { tx } = useI18n()
   if (urgency === 'NORMAL') return null
   return (
-    <Badge tone={urgency === 'CRITICAL' ? 'red' : 'amber'} className="uppercase tracking-wide">
-      <span className={cx('size-1.5 rounded-full', urgency === 'CRITICAL' ? 'animate-pulse bg-red-500' : 'bg-amber-500')} aria-hidden />
+    <span className={cx('rounded-full px-3 py-0.5 text-sm font-bold', urgency === 'CRITICAL' ? 'bg-tomato-600 text-white' : 'bg-turmeric-400 text-plum-950')}>
       {tx(`urgency.${urgency}`)}
-    </Badge>
+    </span>
   )
 }
 
@@ -267,7 +267,7 @@ export function ChipGroup<T extends string>({ options, value, onChange, label, r
             <button key={o} type="button" aria-pressed={on}
               onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
               className={cx('rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset transition-colors',
-                on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-line hover:bg-brand-50')}>
+                on ? 'bg-plum-900 text-white ring-plum-900' : 'bg-white text-ink ring-line hover:bg-turmeric-100')}>
               {render(o)}
             </button>
           )
@@ -286,7 +286,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
           className={cx('rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-            value === o.value ? 'bg-white text-brand-800 shadow-sm' : 'text-muted hover:text-ink')}>
+            value === o.value ? 'bg-plum-900 text-white' : 'text-muted hover:text-ink')}>
           {o.label}
         </button>
       ))}
@@ -334,15 +334,24 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 
 // ---------------------------------------------------------------- data display
 
-export function Stat({ label, value, icon, hint, tone = 'default' }: { label: ReactNode; value: ReactNode; icon?: ReactNode; hint?: ReactNode; tone?: 'default' | 'brand' }) {
+const statTones = {
+  default: 'bg-white shadow-card ring-1 ring-line/70',
+  brand: 'bg-plum-900 text-white',
+  tomato: 'bg-tomato-600 text-white',
+  turmeric: 'bg-turmeric-400 text-plum-950',
+  leaf: 'bg-brand-700 text-white',
+  sky: 'bg-sky-300 text-plum-950',
+}
+
+export function Stat({ label, value, icon, hint, tone = 'default' }: { label: ReactNode; value: ReactNode; icon?: ReactNode; hint?: ReactNode; tone?: keyof typeof statTones }) {
   return (
-    <div className={cx('rounded-card p-5 ring-1', tone === 'brand' ? 'bg-brand-800 text-white ring-brand-800' : 'bg-white shadow-card ring-line/70')}>
-      <div className={cx('flex items-center gap-2 text-sm font-medium', tone === 'brand' ? 'text-brand-100' : 'text-muted')}>
+    <div className={cx('rounded-card p-5', statTones[tone])}>
+      <div className={cx('flex items-center gap-2 text-sm font-medium', tone === 'default' && 'text-muted')}>
         {icon}
         {label}
       </div>
-      <div className="mt-2 text-3xl font-bold tabular-nums tracking-tight">{value}</div>
-      {hint && <div className={cx('mt-1 text-xs', tone === 'brand' ? 'text-brand-200' : 'text-muted')}>{hint}</div>}
+      <div className="mt-2 font-display text-4xl leading-none font-bold tabular-nums">{value}</div>
+      {hint && <div className={cx('mt-1 text-xs', tone === 'default' && 'text-muted')}>{hint}</div>}
     </div>
   )
 }
@@ -375,7 +384,7 @@ export function DefinitionList({ items }: { items: { label: ReactNode; value: Re
 export function Avatar({ name, className }: { name: string; className?: string }) {
   const initials = name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase()
   return (
-    <span className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800', className)} aria-hidden>
+    <span className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-turmeric-300 text-sm font-semibold text-plum-950', className)} aria-hidden>
       {initials || '?'}
     </span>
   )

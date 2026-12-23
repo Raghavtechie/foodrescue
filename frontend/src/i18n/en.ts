@@ -21,6 +21,9 @@ export const en = {
   'nav.contact': 'Contact',
   'nav.terms': 'Terms',
   'nav.privacy': 'Privacy',
+  'nav.credits': 'Photo credits',
+  'donation.illustration': 'Illustration',
+  'donation.collectByTime': 'Collect by {time}',
   'nav.signIn': 'Sign in',
   'nav.join': 'Join FoodRescue',
   'nav.dashboard': 'Dashboard',
@@ -137,6 +140,8 @@ export const en = {
   'auth.signInButton': 'Sign in',
 
   // public demo (only shown when the server runs with DEMO_MODE=true)
+  'server.waking': 'The server is waking up',
+  'server.wakingSub': 'This can take a few minutes after a quiet period. The page will load by itself.',
   'demo.banner': 'Live demo with sample data. People, organizations, listings and numbers here are not real.',
   'demo.bannerCta': 'Try a demo account',
   'demo.title': 'Try the demo in one click',

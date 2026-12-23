@@ -29,7 +29,7 @@ sign-in cookie works. Vercel cannot forward WebSockets, so live notifications ar
 
 - Creates six shared sample accounts under the reserved `demo.foodrescue.invalid` domain (no email can reach anyone). Their passwords are random and never shown; visitors enter them with the one-click buttons.
 - Sample accounts cannot change their profile, password, organization or documents. The demo admin can see everything but change nothing.
-- Five sample listings around Bengaluru are re-posted through the normal listing code (same validation and safety checks) whenever no live copy is left. Checked every 15 minutes.
+- Five sample listings around Bengaluru are re-posted through the normal listing code (same validation and safety checks) whenever no live copy is left. Checked every hour.
 - `GET /api/public/config` tells the website the demo is on; the website then shows the banner and the buttons.
 - With `DEMO_MODE` off (the default) none of this exists: `/api/auth/demo-login` answers 404.
 
@@ -90,11 +90,15 @@ The backend creates all the tables itself on first start (Flyway).
 4. Choose the address: **Settings** > **Domains**, edit the `.vercel.app` name, e.g. `foodrescue-yourname.vercel.app`.
 5. If it differs from the `APP_FRONTEND_URL` you gave Render, update it in Render (**Environment**). Render redeploys by itself.
 
-### Step 5: keep the API awake (recommended)
+### Step 5: keep the API awake (needed)
 
-A free Render service sleeps after 15 minutes without visitors, and waking it takes 1 to 2 minutes, which a recruiter
-may not wait for. In UptimeRobot add an **HTTP(s)** monitor for `https://foodrescue-api.onrender.com/actuator/health`
-every 5 minutes. One always-on service fits in Render's 750 free hours a month.
+A free Render service sleeps after 15 minutes without visitors, and waking it takes about 4 minutes, which a recruiter
+will not wait for. (Until it is awake, the website shows a "server is waking up" message and recovers by itself.) In UptimeRobot add an **HTTP(s)** monitor for `https://foodrescue-api.onrender.com/actuator/health`
+every 5 minutes. One always-on service fits in Render's 750 free hours a month (a second one would not).
+
+The database must still be able to sleep: Neon's free plan has 100 compute hours a month, and a database that is awake
+all the time uses about 186. That is why the health address does not query the database, idle connections are closed,
+and demo mode runs its background jobs hourly instead of every minute.
 
 ### Step 6: check it
 

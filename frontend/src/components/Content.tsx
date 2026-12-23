@@ -5,17 +5,24 @@ import { ButtonLink } from './ui'
 
 // Building blocks for the public information pages, so they share one look.
 
-export function PageHero({ eyebrow, title, lead, children, icon: Icon }: {
-  eyebrow?: string; title: ReactNode; lead?: ReactNode; children?: ReactNode; icon?: LucideIcon
+const heroTones = {
+  turmeric: 'bg-turmeric-400 text-plum-950',
+  blush: 'bg-blush-300 text-plum-950',
+  leaf: 'bg-brand-700 text-white',
+  sky: 'bg-sky-300 text-plum-950',
+  plum: 'bg-plum-900 text-white',
+}
+
+export function PageHero({ eyebrow, title, lead, children, icon: Icon, tone = 'turmeric' }: {
+  eyebrow?: string; title: ReactNode; lead?: ReactNode; children?: ReactNode; icon?: LucideIcon; tone?: keyof typeof heroTones
 }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 to-white">
-      <div aria-hidden className="pointer-events-none absolute -top-32 -right-32 size-[28rem] rounded-full bg-brand-100/60 blur-3xl" />
+    <section className={cx('relative overflow-hidden', heroTones[tone])}>
+      {Icon && <Icon aria-hidden strokeWidth={1.2} className="pointer-events-none absolute -right-10 -bottom-12 size-72 opacity-20 max-sm:hidden" />}
       <div className="relative mx-auto max-w-5xl px-4 pt-14 pb-12 sm:px-6 lg:px-8 lg:pt-20">
-        {Icon && <span className="mb-5 inline-flex rounded-2xl bg-white p-3 text-brand-700 shadow-card"><Icon className="size-7" /></span>}
-        {eyebrow && <p className="mb-2 text-sm font-semibold tracking-wide text-brand-600 uppercase">{eyebrow}</p>}
-        <h1 className="max-w-3xl text-4xl font-extrabold text-balance sm:text-5xl">{title}</h1>
-        {lead && <p className="mt-4 max-w-2xl text-lg text-pretty text-muted">{lead}</p>}
+        {eyebrow && <p className="mb-1 text-lg font-semibold">{eyebrow}</p>}
+        <h1 className="max-w-3xl text-5xl leading-none font-extrabold text-balance text-inherit sm:text-6xl">{title}</h1>
+        {lead && <p className="mt-4 max-w-2xl text-xl text-pretty">{lead}</p>}
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </div>
     </section>
@@ -43,7 +50,7 @@ export function FeatureGrid({ items, icons, cols = 3 }: { items: Feature[]; icon
         const Icon = icons?.[i % icons.length]
         return (
           <li key={f.title} className="rounded-card bg-white p-6 shadow-card ring-1 ring-line/70">
-            {Icon && <span className="inline-flex rounded-xl bg-brand-50 p-2.5 text-brand-700"><Icon className="size-5" /></span>}
+            {Icon && <span className={cx('inline-flex rounded-full p-3', iconTones[i % iconTones.length])}><Icon className="size-5" /></span>}
             <h3 className={cx('font-semibold', Icon && 'mt-4')}>{f.title}</h3>
             <p className="mt-1.5 text-sm text-pretty text-muted">{f.body}</p>
           </li>
@@ -53,12 +60,14 @@ export function FeatureGrid({ items, icons, cols = 3 }: { items: Feature[]; icon
   )
 }
 
+const iconTones = ['bg-turmeric-400 text-plum-950', 'bg-tomato-600 text-white', 'bg-sky-300 text-plum-950', 'bg-brand-600 text-white']
+
 export function Steps({ items }: { items: Feature[] }) {
   return (
-    <ol className="relative space-y-6 border-l-2 border-brand-100 pl-8">
+    <ol className="relative space-y-6 border-l-2 border-turmeric-300 pl-8">
       {items.map((s, i) => (
         <li key={s.title} className="relative">
-          <span className="absolute top-0 -left-[2.95rem] flex size-9 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white ring-4 ring-white">{i + 1}</span>
+          <span className="absolute top-0 -left-[2.95rem] flex size-9 items-center justify-center rounded-full bg-tomato-600 text-sm font-bold text-white ring-4 ring-white">{i + 1}</span>
           <h3 className="font-semibold">{s.title}</h3>
           <p className="mt-1 text-pretty text-muted">{s.body}</p>
         </li>
@@ -84,13 +93,13 @@ export function Checklist({ items, tone = 'good' }: { items: string[]; tone?: 'g
 
 export function CtaBand({ title, body, to, action }: { title: string; body?: string; to: string; action: string }) {
   return (
-    <section className="bg-brand-800">
+    <section className="bg-turmeric-400">
       <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div>
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
-          {body && <p className="mt-2 text-brand-100">{body}</p>}
+          <h2 className="text-4xl leading-none font-bold sm:text-5xl">{title}</h2>
+          {body && <p className="mt-2 text-lg">{body}</p>}
         </div>
-        <ButtonLink to={to} variant="light" size="lg">{action} <ArrowRight className="size-5" /></ButtonLink>
+        <ButtonLink to={to} size="lg">{action} <ArrowRight className="size-5" /></ButtonLink>
       </div>
     </section>
   )

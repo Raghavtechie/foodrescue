@@ -81,7 +81,7 @@ export function FaqPage() {
   })
   return (
     <>
-      <PageHero icon={CircleHelp} title={c.title} lead={c.lead} />
+      <PageHero icon={CircleHelp} tone="sky" title={c.title} lead={c.lead} />
       <Section>
         <div className="space-y-10">
           {c.groups.map((g) => (

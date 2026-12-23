@@ -98,7 +98,7 @@ export function DashboardLayout() {
   const org = user.organization
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cx('flex shrink-0 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors',
-      isActive ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-canvas hover:text-ink')
+      isActive ? 'bg-turmeric-300 text-plum-950' : 'text-muted hover:bg-canvas hover:text-ink')
 
   const doSignOut = () =>
     signOut.mutate(undefined, {

@@ -1,218 +1,229 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bike, Building2, HandHeart, HeartHandshake, MapPinned, ShieldCheck, Soup, Timer, Truck } from 'lucide-react'
+import { ArrowRight, Milk } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DonationCard } from '../../components/DonationCard'
-import { ButtonLink, Card, SectionTitle, Spinner } from '../../components/ui'
+import { ButtonLink, Spinner } from '../../components/ui'
 import { useI18n } from '../../i18n'
 import { get } from '../../lib/api'
-import { compactNumber } from '../../lib/format'
-import { usePublicImpact } from '../../lib/publicQueries'
+import { cx, formatNumber, formatTime } from '../../lib/format'
 import type { Donation, Page } from '../../lib/types'
 
 const copy = {
   en: {
-    eyebrow: 'Food redistribution for India',
     h1a: 'Good food should feed people,',
     h1b: 'not landfills.',
-    lead: 'FoodRescue connects restaurants, caterers, events and homes that have surplus food with NGOs, shelters and volunteers nearby, so it is eaten while it is still fresh and safe.',
+    lead: 'Restaurants, caterers and homes share what is left over. NGOs and volunteers nearby collect it while it is still fresh.',
     ctaDonate: 'Donate surplus food',
     ctaFind: 'Find food near you',
-    liveTitle: 'Rescued on FoodRescue',
-    urgentTitle: 'Needs collecting soon',
-    urgentSub: 'The listings closest to their pickup deadline. Verified NGOs and recipients can reserve them.',
+    ticket: 'Waiting to be collected',
+    catTitle: 'What can you rescue today?',
+    urgentTitle: 'Collect these first',
+    urgentSub: 'Closest to their pickup deadline right now.',
     urgentEmpty: 'Nothing urgent right now. New listings appear here as soon as they are posted.',
-    howEyebrow: 'How it works',
-    howTitle: 'From surplus to served, in hours',
-    steps: [
-      { title: 'List it in a minute', body: 'Donors post what they have, how much, and when it must be collected. Safety checks run automatically.' },
-      { title: 'Matched nearby', body: 'Nearby NGOs and recipients are alerted, ranked by distance, urgency, diet and capacity, and reserve what they can use.' },
-      { title: 'Picked up and delivered', body: 'They collect it themselves or a verified volunteer does, with live status updates until it is received.' },
+    storyTitle: 'How 40 plates of biryani find a home',
+    storySub: 'An example rescue, from kitchen to dinner.',
+    story: [
+      { time: '2:10 pm', title: 'The kitchen lists it', body: 'Lunch is over and 40 servings are left. The cook posts them with a pickup deadline. Safety checks run at once.' },
+      { time: '2:25 pm', title: 'An NGO reserves it', body: 'Nearby NGOs get an alert. The best match by distance, diet and capacity reserves all 40.' },
+      { time: '3:00 pm', title: 'A volunteer picks it up', body: 'A verified volunteer accepts the trip and collects the sealed trays.' },
+      { time: '3:35 pm', title: 'Dinner is served', body: 'The NGO confirms delivery. The kitchen sees where its food went.' },
     ],
-    rolesTitle: 'Everyone has a part to play',
     roles: [
-      { to: '/donors', title: 'Donors', body: 'Restaurants, caterers, hotels, shops, offices and households with extra food.' },
-      { to: '/ngos', title: 'NGOs and recipients', body: 'Get timely, matched food for the people you serve, with no paperwork per pickup.' },
-      { to: '/volunteer', title: 'Volunteers', body: 'Give an hour on your bike or car and bring food where it is needed most.' },
+      { to: '/donors', title: 'I have food', body: 'For restaurants, caterers, hotels, shops, offices and homes.', action: 'Donate food' },
+      { to: '/ngos', title: 'I feed people', body: 'For NGOs, shelters and recipients who need timely, matched food.', action: 'Get food' },
+      { to: '/volunteer', title: 'I can deliver', body: 'Give an hour on your bike or in your car.', action: 'Volunteer' },
     ],
-    learnMore: 'Learn more',
-    safetyTitle: 'Safety comes before speed',
-    safetyBody: 'Every listing passes automatic checks on holding time, storage, best-before dates and allergens. Home-cooked and unverified listings are reviewed by our team. Organizations and volunteers are verified before they get full access.',
+    safetyTitle: 'Fresh, checked, and safe to share',
+    safetyBody: 'Every listing is checked for holding time, storage, best-before date and allergens. Our team reviews home-cooked food, and verifies organizations and volunteers.',
     safetyLink: 'Read our food-safety rules',
-    ctaTitle: 'Have extra food today?',
-    ctaBody: 'It takes about a minute to list it. Someone nearby could be eating it within the hour.',
+    ctaTitle: 'Extra food today?',
+    ctaBody: 'List it in about a minute.',
   },
   hi: {
-    eyebrow: 'भारत के लिए भोजन पुनर्वितरण',
     h1a: 'अच्छा भोजन लोगों का पेट भरे,',
     h1b: 'कूड़ेदान का नहीं।',
-    lead: 'FoodRescue रेस्तराँ, कैटरर, आयोजनों और घरों के बचे भोजन को पास के एनजीओ, आश्रय गृहों और स्वयंसेवकों से जोड़ता है, ताकि वह ताज़ा और सुरक्षित रहते हुए खाया जाए।',
+    lead: 'रेस्तराँ, कैटरर और घर अपना बचा भोजन बाँटते हैं। पास के एनजीओ और स्वयंसेवक उसे ताज़ा रहते ही उठा लेते हैं।',
     ctaDonate: 'बचा भोजन दान करें',
     ctaFind: 'पास का भोजन खोजें',
-    liveTitle: 'FoodRescue पर अब तक बचाया गया',
-    urgentTitle: 'जल्दी उठाना ज़रूरी',
-    urgentSub: 'जिन लिस्टिंग का पिकअप समय सबसे पास है। सत्यापित एनजीओ और प्राप्तकर्ता इन्हें आरक्षित कर सकते हैं।',
+    ticket: 'उठाए जाने के इंतज़ार में',
+    catTitle: 'आज आप क्या बचाएँगे?',
+    urgentTitle: 'इन्हें पहले उठाएँ',
+    urgentSub: 'जिनका पिकअप समय अभी सबसे पास है।',
     urgentEmpty: 'अभी कुछ भी अति आवश्यक नहीं है। नई लिस्टिंग डलते ही यहाँ दिखेगी।',
-    howEyebrow: 'यह कैसे काम करता है',
-    howTitle: 'बचे भोजन से परोसी थाली तक, कुछ ही घंटों में',
-    steps: [
-      { title: 'एक मिनट में लिस्ट करें', body: 'दाता बताते हैं कि क्या है, कितना है और कब तक उठाना है। सुरक्षा जाँच अपने-आप होती है।' },
-      { title: 'पास में मिलान', body: 'पास के एनजीओ और प्राप्तकर्ताओं को सूचना जाती है, दूरी, जल्दी, आहार और क्षमता के आधार पर, और वे ज़रूरत भर आरक्षित करते हैं।' },
-      { title: 'उठाया और पहुँचाया', body: 'वे ख़ुद उठाते हैं या कोई सत्यापित स्वयंसेवक, और पहुँचने तक हर कदम की जानकारी मिलती है।' },
+    storyTitle: 'बिरयानी की 40 प्लेटें कैसे सही जगह पहुँचती हैं',
+    storySub: 'रसोई से रात के खाने तक, एक उदाहरण।',
+    story: [
+      { time: 'दोपहर 2:10', title: 'रसोई लिस्ट करती है', body: 'लंच के बाद 40 प्लेटें बची हैं। रसोइया पिकअप समय के साथ उन्हें डालता है। सुरक्षा जाँच तुरंत होती है।' },
+      { time: 'दोपहर 2:25', title: 'एनजीओ आरक्षित करता है', body: 'पास के एनजीओ को सूचना मिलती है। दूरी, आहार और क्षमता में सबसे सही एनजीओ सभी 40 आरक्षित करता है।' },
+      { time: 'दोपहर 3:00', title: 'स्वयंसेवक उठाता है', body: 'एक सत्यापित स्वयंसेवक बंद ट्रे लेकर निकलता है।' },
+      { time: 'दोपहर 3:35', title: 'खाना परोसा जाता है', body: 'एनजीओ डिलीवरी की पुष्टि करता है। रसोई देख पाती है कि भोजन कहाँ पहुँचा।' },
     ],
-    rolesTitle: 'हर किसी की अपनी भूमिका है',
     roles: [
-      { to: '/donors', title: 'दाता', body: 'रेस्तराँ, कैटरर, होटल, दुकानें, दफ़्तर और घर जिनके पास अतिरिक्त भोजन है।' },
-      { to: '/ngos', title: 'एनजीओ और प्राप्तकर्ता', body: 'जिनकी आप सेवा करते हैं, उनके लिए समय पर, सही मिलान वाला भोजन पाएँ।' },
-      { to: '/volunteer', title: 'स्वयंसेवक', body: 'अपनी बाइक या कार से एक घंटा दें और भोजन वहाँ पहुँचाएँ जहाँ सबसे ज़्यादा ज़रूरत है।' },
+      { to: '/donors', title: 'मेरे पास भोजन है', body: 'रेस्तराँ, कैटरर, होटल, दुकानों, दफ़्तरों और घरों के लिए।', action: 'भोजन दान करें' },
+      { to: '/ngos', title: 'मैं लोगों को खिलाता हूँ', body: 'एनजीओ, आश्रय गृहों और प्राप्तकर्ताओं के लिए।', action: 'भोजन पाएँ' },
+      { to: '/volunteer', title: 'मैं पहुँचा सकता हूँ', body: 'अपनी बाइक या कार से एक घंटा दें।', action: 'स्वयंसेवक बनें' },
     ],
-    learnMore: 'और जानें',
-    safetyTitle: 'जल्दी से पहले सुरक्षा',
-    safetyBody: 'हर लिस्टिंग की रखने के समय, भंडारण, बेस्ट-बिफ़ोर तारीख़ और एलर्जी कारकों की स्वचालित जाँच होती है। घर का बना और असत्यापित दाताओं का भोजन हमारी टीम देखती है। संस्थाओं और स्वयंसेवकों का पूरी पहुँच से पहले सत्यापन होता है।',
+    safetyTitle: 'ताज़ा, जाँचा हुआ और सुरक्षित',
+    safetyBody: 'हर लिस्टिंग के रखने के समय, भंडारण, बेस्ट-बिफ़ोर तारीख़ और एलर्जी कारकों की जाँच होती है। घर के बने भोजन को हमारी टीम देखती है, और संस्थाओं व स्वयंसेवकों का सत्यापन करती है।',
     safetyLink: 'हमारे खाद्य सुरक्षा नियम पढ़ें',
     ctaTitle: 'आज भोजन बचा है?',
-    ctaBody: 'लिस्ट करने में लगभग एक मिनट लगता है। पास में कोई घंटे भर में उसे खा सकता है।',
+    ctaBody: 'लगभग एक मिनट में लिस्ट करें।',
   },
 }
 
+const CATEGORY_TILES = [
+  { id: 'PREPARED_MEALS', photo: 'dal', color: 'bg-tomato-500 text-white' },
+  { id: 'FRUITS', photo: 'fruits', color: 'bg-turmeric-400 text-plum-950' },
+  { id: 'VEGETABLES', photo: 'vegetables', color: 'bg-brand-600 text-white' },
+  { id: 'BAKERY', photo: 'bakery', color: 'bg-blush-300 text-plum-950' },
+  { id: 'PACKAGED_GROCERIES', photo: 'groceries', color: 'bg-sky-300 text-plum-950' },
+  { id: 'DAIRY', photo: null, color: 'bg-plum-800 text-white' },
+]
+const STORY_COLORS = ['bg-tomato-500 text-white', 'bg-turmeric-400 text-plum-950', 'bg-sky-300 text-plum-950', 'bg-brand-300 text-plum-950']
+const ROLE_COLORS = ['bg-tomato-600 text-white', 'bg-brand-700 text-white', 'bg-sky-300 text-plum-950']
+
 export function HomePage() {
-  const { t, pick, lang } = useI18n()
+  const { t, tx, pick, lang } = useI18n()
   const c = pick(copy)
-  const impact = usePublicImpact()
   const urgent = useQuery({
     queryKey: ['public', 'donations', 'home-urgent'],
-    queryFn: () => get<Page<Donation>>('/api/public/donations', { sort: 'deadline', size: 3 }),
+    queryFn: () => get<Page<Donation>>('/api/public/donations', { sort: 'deadline', size: 6 }),
   })
-
-  const totals = impact.data?.impact.allTime
-  const stats = [
-    { icon: Soup, value: totals?.meals, label: t('impact.meals') },
-    { icon: Truck, value: totals?.kg, label: t('impact.kg') },
-    { icon: Building2, value: impact.data?.verifiedNgos, label: t('impact.ngos') },
-    { icon: Bike, value: impact.data?.activeVolunteers30Days, label: t('impact.volunteers') },
-  ]
-  const stepIcons = [Timer, MapPinned, Truck]
-  const roleIcons = [HandHeart, Building2, Bike]
+  const items = urgent.data?.items ?? []
+  // The hero shows biryani, so prefer a live biryani listing on its ticket.
+  const ticket = items.find((d) => /biryani/i.test(d.title)) ?? items[0]
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
-        <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-100/60 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-16 pb-20 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pt-24">
-          <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-brand-800 shadow-sm ring-1 ring-brand-100">
-              <HeartHandshake className="size-4" /> {c.eyebrow}
-            </p>
-            <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold text-balance sm:text-5xl lg:text-6xl">
-              {c.h1a} <span className="text-brand-600">{c.h1b}</span>
+      <section className="overflow-hidden bg-turmeric-400">
+        <div className="mx-auto grid max-w-7xl items-center px-4 sm:px-6 lg:min-h-[38rem] lg:grid-cols-[1.1fr_1fr] lg:px-8">
+          <div className="relative z-10 pt-10 lg:py-16">
+            <h1 className={cx('text-5xl font-extrabold text-balance text-plum-950 sm:text-7xl xl:text-[5.5rem]',
+              lang === 'hi' ? 'leading-[1.15] sm:leading-[1.15] xl:leading-[1.15]' : 'leading-[0.95] sm:leading-[0.95] xl:leading-[0.95]')}>
+              {c.h1a} <span className="text-tomato-700">{c.h1b}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-pretty text-muted">{c.lead}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to="/dashboard/donations/new" size="lg">{c.ctaDonate} <ArrowRight className="size-5" /></ButtonLink>
-              <ButtonLink to="/donations" size="lg" variant="secondary">{c.ctaFind}</ButtonLink>
+            <p className="mt-5 max-w-lg text-lg text-pretty text-plum-950 sm:text-xl">{c.lead}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <ButtonLink to="/dashboard/donations/new" size="lg">{c.ctaDonate}</ButtonLink>
+              <ButtonLink to="/donations" size="lg" variant="dark">{c.ctaFind}</ButtonLink>
             </div>
-            <p className="mt-6 text-sm font-medium text-brand-800">{t('brand.tagline')}</p>
           </div>
+          <div className="relative -mb-24 mt-8 lg:mt-0 lg:-mr-24 lg:mb-0">
+            <img src="/food/plate.webp" alt="" width={800} height={800} fetchPriority="high"
+              className="mx-auto w-full max-w-md drop-shadow-[0_24px_30px_rgb(59_18_53/0.35)] lg:max-w-none" />
+            {ticket && (
+              <Link to={`/donations/${ticket.id}`}
+                className="absolute top-6 left-0 w-60 -rotate-3 rounded-2xl bg-white p-4 shadow-lift transition-transform hover:rotate-0 lg:top-auto lg:bottom-16 lg:-left-6">
+                <span className="text-sm font-semibold text-tomato-700">{c.ticket}</span>
+                <span className="mt-0.5 block font-display text-xl leading-tight font-bold">{ticket.title}</span>
+                <span className="mt-1 block text-sm">
+                  {formatNumber(ticket.availableQuantity, lang, 2)} {tx(`unit.${ticket.unit}`)} · {ticket.city}
+                </span>
+                <span className="mt-2 block border-t border-dashed border-line pt-2 text-sm">
+                  {t('donation.collectByTime', { time: formatTime(ticket.collectBy, lang) })}
+                </span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
 
-          <Card className="animate-fade-up p-6 sm:p-8 [animation-delay:120ms]">
-            <p className="text-sm font-semibold text-muted">{c.liveTitle}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-5">
-              {stats.map(({ icon: Icon, value, label }) => (
-                <div key={label} className="rounded-2xl bg-canvas p-4">
-                  <Icon className="size-5 text-brand-600" aria-hidden />
-                  <dd className="mt-3 text-3xl font-bold tabular-nums">
-                    {impact.isPending ? <Spinner className="size-5" /> : compactNumber(value ?? 0, lang)}
-                  </dd>
-                  <dt className="mt-0.5 text-sm text-muted">{label}</dt>
-                </div>
-              ))}
-            </dl>
-            <Link to="/impact" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-              {t('impact.method')} <ArrowRight className="size-4" />
-            </Link>
-          </Card>
+      {/* Categories */}
+      <section className="relative z-10 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold sm:text-4xl">{c.catTitle}</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {CATEGORY_TILES.map((k) => (
+              <li key={k.id}>
+                <Link to={`/donations?category=${k.id}`} className={cx('group flex h-full flex-col overflow-hidden rounded-3xl', k.color)}>
+                  <span className="px-4 pt-4 font-display text-lg leading-tight font-bold">{tx(`category.${k.id}`)}</span>
+                  <span className="mt-auto flex justify-end pt-5">
+                    {k.photo ? (
+                      <img src={`/food/${k.photo}.webp`} alt="" loading="lazy" className="-mr-4 -mb-4 size-28 rounded-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                    ) : (
+                      <Milk className="mr-3 mb-3 size-20 text-turmeric-300 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.4} aria-hidden />
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* Urgent listings */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle title={c.urgentTitle} sub={c.urgentSub} />
-          <ButtonLink to="/donations" variant="secondary">{t('common.viewAll')} <ArrowRight className="size-4" /></ButtonLink>
-        </div>
-        <div className="mt-8">
-          {urgent.isPending ? (
-            <div className="flex justify-center py-10"><Spinner /></div>
-          ) : urgent.data && urgent.data.items.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {urgent.data.items.map((d) => <DonationCard key={d.id} d={d} />)}
+      <section className="bg-canvas">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-bold sm:text-5xl">{c.urgentTitle}</h2>
+              <p className="mt-1 text-lg text-muted">{c.urgentSub}</p>
             </div>
-          ) : (
-            <p className="rounded-card bg-canvas p-8 text-center text-muted">{c.urgentEmpty}</p>
-          )}
+            <ButtonLink to="/donations" variant="secondary">{t('common.viewAll')} <ArrowRight className="size-4" /></ButtonLink>
+          </div>
+          <div className="mt-8">
+            {urgent.isPending ? (
+              <div className="flex justify-center py-10"><Spinner /></div>
+            ) : items.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {items.slice(0, 3).map((d) => <DonationCard key={d.id} d={d} />)}
+              </div>
+            ) : (
+              <p className="rounded-card bg-white p-8 text-center text-muted">{c.urgentEmpty}</p>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="bg-canvas py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionTitle center eyebrow={c.howEyebrow} title={c.howTitle} />
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            {c.steps.map((s, i) => {
-              const Icon = stepIcons[i]
-              return (
-                <li key={s.title} className="relative rounded-card bg-white p-7 shadow-card ring-1 ring-line/70">
-                  <span className="absolute top-6 right-6 text-5xl font-extrabold text-brand-50">{i + 1}</span>
-                  <span className="inline-flex rounded-2xl bg-brand-700 p-3 text-white"><Icon className="size-6" /></span>
-                  <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-muted">{s.body}</p>
-                </li>
-              )
-            })}
+      {/* An example rescue */}
+      <section className="bg-plum-900 text-white">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <h2 className="max-w-3xl text-4xl leading-none font-bold text-balance text-white sm:text-6xl">{c.storyTitle}</h2>
+          <p className="mt-3 text-lg text-plum-200">{c.storySub}</p>
+          <ol className="mt-12 grid gap-8 lg:grid-cols-4 lg:gap-0">
+            {c.story.map((s, i) => (
+              <li key={s.title} className="relative border-l-4 border-plum-700 pl-6 lg:border-t-4 lg:border-l-0 lg:pt-8 lg:pr-8 lg:pl-0">
+                <span className={cx('inline-block rounded-full px-3 py-1 text-sm font-bold lg:absolute lg:-top-4', STORY_COLORS[i])}>{s.time}</span>
+                <h3 className="mt-2 text-2xl font-bold text-white">{s.title}</h3>
+                <p className="mt-1 text-pretty text-plum-100">{s.body}</p>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
 
       {/* Roles */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <SectionTitle center title={c.rolesTitle} />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {c.roles.map((r, i) => {
-            const Icon = roleIcons[i]
-            return (
-              <Link key={r.to} to={r.to} className="group rounded-card p-7 ring-1 ring-line transition hover:bg-brand-50 hover:ring-brand-200">
-                <Icon className="size-8 text-brand-600" />
-                <h3 className="mt-4 text-lg font-semibold">{r.title}</h3>
-                <p className="mt-2 text-muted">{r.body}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
-                  {c.learnMore} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            )
-          })}
-        </div>
+      <section className="grid lg:grid-cols-3">
+        {c.roles.map((r, i) => (
+          <Link key={r.to} to={r.to} className={cx('group flex flex-col px-6 py-12 sm:px-10 lg:min-h-80 lg:py-14', ROLE_COLORS[i])}>
+            <h2 className="text-4xl font-bold text-inherit sm:text-5xl">{r.title}</h2>
+            <p className="mt-2 max-w-sm text-lg text-pretty">{r.body}</p>
+            <span className="mt-auto inline-flex items-center gap-2 pt-8 text-lg font-bold underline decoration-2 underline-offset-4">
+              {r.action} <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+        ))}
       </section>
 
       {/* Safety */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 rounded-card bg-brand-50 p-8 ring-1 ring-brand-100 sm:p-12 md:grid-cols-[auto_1fr]">
-          <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-card"><ShieldCheck className="size-8" /></span>
-          <div>
-            <h2 className="text-2xl font-bold">{c.safetyTitle}</h2>
-            <p className="mt-2 max-w-3xl text-muted">{c.safetyBody}</p>
-            <Link to="/food-safety" className="mt-4 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">{c.safetyLink} <ArrowRight className="size-4" /></Link>
-          </div>
+      <section className="grid bg-white lg:grid-cols-2">
+        <img src="/food/vegetables.webp" alt="" loading="lazy" className="h-64 w-full object-cover lg:h-full" />
+        <div className="px-4 py-14 sm:px-10 lg:py-24">
+          <h2 className="max-w-lg text-4xl leading-none font-bold text-balance sm:text-5xl">{c.safetyTitle}</h2>
+          <p className="mt-4 max-w-lg text-lg text-pretty text-muted">{c.safetyBody}</p>
+          <ButtonLink to="/food-safety" variant="secondary" className="mt-7">{c.safetyLink}</ButtonLink>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-brand-800">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center lg:px-8">
+      {/* Closing call to action */}
+      <section className="bg-turmeric-400">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
-            <h2 className="text-3xl font-bold text-white">{c.ctaTitle}</h2>
-            <p className="mt-2 text-brand-100">{c.ctaBody}</p>
+            <h2 className="text-5xl leading-none font-extrabold text-plum-950 sm:text-6xl">{c.ctaTitle}</h2>
+            <p className="mt-2 text-xl text-plum-950">{c.ctaBody}</p>
           </div>
-          <ButtonLink to="/dashboard/donations/new" variant="light" size="lg">{t('nav.donateFood')} <ArrowRight className="size-5" /></ButtonLink>
+          <ButtonLink to="/dashboard/donations/new" size="lg">{t('nav.donateFood')} <ArrowRight className="size-5" /></ButtonLink>
         </div>
       </section>
     </>

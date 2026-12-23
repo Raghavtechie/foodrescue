@@ -213,7 +213,7 @@ export function FindFoodPage() {
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
-            <span className="text-muted">{t('donation.sort')}</span>
+            <span className="whitespace-nowrap text-muted">{t('donation.sort')}</span>
             <select value={query.sort} onChange={(e) => update({ sort: e.target.value })} className={`${inputClass} w-auto py-1.5 pr-9`}
               title={query.sort === 'match' && !isRequester(user?.role) ? c.sortMatchHint : undefined}>
               {SORTS.filter((s) => s !== 'distance' || hasGeo).map((s) => <option key={s} value={s}>{tx(`donation.sort.${s}`)}</option>)}
@@ -250,12 +250,12 @@ export function FindFoodPage() {
       </div>
 
       {!user && (
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-card bg-brand-50 p-6 ring-1 ring-brand-100 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-card bg-turmeric-100 p-6 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold">{c.who}</p>
             <p className="text-sm text-muted">{c.whoBody}</p>
           </div>
-          <Link to="/register?role=NGO" className="font-semibold text-brand-700 hover:underline">{c.whoAction} →</Link>
+          <Link to="/register?role=NGO" className="font-semibold text-tomato-700 hover:underline">{c.whoAction} →</Link>
         </div>
       )}
     </div>

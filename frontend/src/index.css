@@ -1,10 +1,17 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "@fontsource-variable/baloo-2/wght.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/700.css";
 
-/* FoodRescue design tokens. Green and white identity; amber and red are reserved for urgency and errors. */
+/* FoodRescue design tokens. Spice-market colours: turmeric (big surfaces), tomato (the main action), plum (text and dark
+   surfaces), leaf green ("brand": verified, available, success) and sky and blush as accents.
+   Baloo 2 and Mukta both cover Latin and Devanagari, so English and Hindi share one look. */
 @theme {
-  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
-  --font-display: "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-sans: "Mukta", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Baloo 2 Variable", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif;
 
   --color-brand-50: #eefaf3;
   --color-brand-100: #d6f2e1;
@@ -18,14 +25,34 @@
   --color-brand-900: #0a3d2e;
   --color-brand-950: #052219;
 
-  --color-ink: #10231c;
-  --color-muted: #52635c;
-  --color-line: #e3ebe7;
-  --color-canvas: #f6f9f7;
+  --color-turmeric-100: #fff0c2;
+  --color-turmeric-300: #ffd566;
+  --color-turmeric-400: #ffc22e;
+  --color-turmeric-500: #f5ac0a;
+
+  --color-tomato-50: #fff0ec;
+  --color-tomato-500: #d9421f;
+  --color-tomato-600: #cf3a18;
+  --color-tomato-700: #ae2c0f;
+  --color-tomato-800: #8b230c;
+
+  --color-plum-100: #ecdcea;
+  --color-plum-200: #d6b9d2;
+  --color-plum-700: #66285d;
+  --color-plum-800: #521e4a;
+  --color-plum-900: #3b1235;
+  --color-plum-950: #2a0b26;
+
+  --color-blush-300: #ffb3a1;
+
+  --color-ink: #2a1226;
+  --color-muted: #6a5566;
+  --color-line: #ecdfd0;
+  --color-canvas: #fff7ea;
 
   --radius-card: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(16 35 28 / 0.04), 0 4px 16px -4px rgb(16 35 28 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(16 35 28 / 0.05), 0 12px 32px -8px rgb(16 35 28 / 0.16);
+  --shadow-card: 0 1px 2px rgb(59 18 53 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(59 18 53 / 0.06), 0 14px 32px -8px rgb(59 18 53 / 0.25);
 
   --animate-fade-up: fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.25s ease-out both;
@@ -49,13 +76,13 @@
     @apply bg-white font-sans text-ink antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight text-ink;
+    @apply font-display text-ink;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-plum-900;
   }
   ::selection {
-    @apply bg-brand-200 text-brand-950;
+    @apply bg-turmeric-300 text-plum-950;
   }
 }
 

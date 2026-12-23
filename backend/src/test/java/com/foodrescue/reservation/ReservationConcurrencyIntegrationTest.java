@@ -28,6 +28,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -84,7 +85,7 @@ class ReservationConcurrencyIntegrationTest {
         assertEquals(0, new BigDecimal("10").compareTo(reservations.sumQuantity(d.getId(), ReservationService.ACTIVE)));
     }
 
-    @Test
+    @RepeatedTest(20) // the race depends on timing
     void repeatingTheSameIdempotencyKeyConcurrentlyBooksOnce() throws Exception {
         Donation d = listing(10, Instant.now().plus(Duration.ofHours(3)));
         AuthUser me = recipient();

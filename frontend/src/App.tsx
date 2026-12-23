@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { PublicLayout } from './components/PublicLayout'
+import { ServerWaking } from './components/ServerWaking'
 import { PageSpinner } from './components/ui'
 import { useI18n } from './i18n'
 import { useAuth } from './lib/auth'
@@ -9,6 +10,7 @@ import { HomePage } from './pages/public/HomePage'
 import { FoodSafetyPage } from './pages/public/FoodSafetyPage'
 import { ImpactPage } from './pages/public/ImpactPage'
 import { AboutPage, DonorsPage, HowItWorksPage, NgosPage, VolunteerPage } from './pages/public/InfoPages'
+import { CreditsPage } from './pages/public/CreditsPage'
 import { PrivacyPage, TermsPage } from './pages/public/LegalPages'
 import { ContactPage, FaqPage } from './pages/public/SupportPages'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/auth/AccountPages'
@@ -83,6 +85,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <ServerWaking />
       <Suspense fallback={<PageSpinner />}>
       <Routes>
         <Route element={<PublicLayout />}>
@@ -100,6 +103,7 @@ export default function App() {
           <Route path="about" element={<AboutPage />} />
           <Route path="faq" element={<FaqPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="credits" element={<CreditsPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<NotFoundPage />} />
